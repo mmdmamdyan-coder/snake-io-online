@@ -870,6 +870,17 @@
         border-color: #fde68a;
       }
 
+      /* Show touch controls on phones in both portrait and landscape.
+         The old 640px width breakpoint hid them on landscape phones. */
+      @media (hover: none) and (pointer: coarse) {
+        #touchControls.visible {
+          display: flex;
+          bottom: max(20px, env(safe-area-inset-bottom));
+          padding-left: max(24px, env(safe-area-inset-left));
+          padding-right: max(24px, env(safe-area-inset-right));
+        }
+      }
+
       @media (max-width: 640px) {
         .leaderboard {
           width: 170px;
