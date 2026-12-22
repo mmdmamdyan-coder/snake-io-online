@@ -1212,7 +1212,7 @@
         const BASE_SNAKE_RADIUS = 13;
         const MAX_SNAKE_RADIUS = 30;
         const BASE_SPEED = 205;
-        const BOOST_SPEED = 390;
+        const BOOST_SPEED = 500;
         const TURN_RATE = 4.9;
         const SEGMENT_SPACING = 6.2;
         const MIN_BOOST_SCORE = 16;
@@ -2807,7 +2807,7 @@
         function createSnake(id, name, skinObj, isBot, styleOpts) {
           const pos = findSafeSpawn();
           const angle = Math.atan2(-pos.y, -pos.x) + (Math.random() - 0.5) * 1.4;
-          const score = isBot ? INITIAL_SCORE + Math.floor(Math.random() * 110) : INITIAL_SCORE;
+          const score = isBot ? INITIAL_SCORE + Math.floor(Math.random() * 36) : INITIAL_SCORE;
           const segCount = scoreToSegmentCount(score);
           const history = [];
           for (let i = 0; i < segCount; i++) {
@@ -3280,7 +3280,7 @@
           let avoidX = 0;
           let avoidY = 0;
           let danger = false;
-          const sense = 135 + bot.radius * 2.5;
+          const sense = 85 + bot.radius * 1.5;
           const senseSq = sense * sense;
 
           for (let i = 0; i < snakes.length; i++) {
@@ -3294,10 +3294,10 @@
               if (dSq < senseSq && dSq > 1) {
                 const d = Math.sqrt(dSq);
                 const w = (sense - d) / sense;
-                avoidX += (dx / d) * w * 1.4;
-                avoidY += (dy / d) * w * 1.4;
+                avoidX += (dx / d) * w * 0.9;
+                avoidY += (dy / d) * w * 0.9;
                 danger = true;
-                if (k === 0 && d < 95 && bot.score > MIN_BOOST_SCORE + 15) {
+                if (k === 0 && d < 58 && bot.score > MIN_BOOST_SCORE + 25 && Math.random() < 0.2) {
                   bot.boosting = true;
                 }
               }
