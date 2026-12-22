@@ -2615,17 +2615,20 @@
             });
           });
 
-          botCountGrid.innerHTML = BOT_COUNTS.map((b) => `
-            <button type="button" class="choice-btn ${config.totalSnakes === b.count ? 'active' : ''}" data-val="${b.count}">${b.label}</button>
-          `).join('');
-          botCountGrid.querySelectorAll('.choice-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              config.totalSnakes = Number(btn.dataset.val);
-              saveConfig();
-              ensureBots();
-              renderCustomizationUI();
+          // This control may be absent when the bot-count section is hidden/removed.
+          if (botCountGrid) {
+            botCountGrid.innerHTML = BOT_COUNTS.map((b) => `
+              <button type="button" class="choice-btn ${config.totalSnakes === b.count ? 'active' : ''}" data-val="${b.count}">${b.label}</button>
+            `).join('');
+            botCountGrid.querySelectorAll('.choice-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                config.totalSnakes = Number(btn.dataset.val);
+                saveConfig();
+                ensureBots();
+                renderCustomizationUI();
+              });
             });
-          });
+          }
         }
 
         // Live animated preview inside lobby card
