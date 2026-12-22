@@ -3348,6 +3348,26 @@
                 }
               }
               if (dead.has(playerSnake.id)) break;
+
+              // Reciprocal collision: the remote player's head can hit
+              // this device's local snake body, not only the other way around.
+              const remoteHead = { x: other.x, y: other.y };
+              const localBodyHitDistance = (other.radius + playerSnake.radius) * 0.72;
+              const localBodyHitSq = localBodyHitDistance * localBodyHitDistance;
+              let remoteHeadHitLocalBody = false;
+              for (let k = 2; k < playerSnake.history.length; k += 2) {
+                const segment = playerSnake.history[k];
+                const dx = remoteHead.x - segment.x;
+                const dy = remoteHead.y - segment.y;
+                if (dx * dx + dy * dy <= localBodyHitSq) {
+                  remoteHeadHitLocalBody = true;
+                  break;
+                }
+              }
+              if (remoteHeadHitLocalBody) {
+                dead.set(playerSnake.id, { snake: playerSnake, killer: other, reason: 'snake' });
+                break;
+              }
             }
           }
           for (let i = 0; i < snakes.length; i++) {
