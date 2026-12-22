@@ -795,6 +795,23 @@
         gap: 10px;
       }
 
+      /* Mobile landscape requirement and fullscreen guidance */
+      #rotateOverlay {
+        position: fixed; inset: 0; z-index: 100; display: none;
+        align-items: center; justify-content: center; padding: 24px;
+        text-align: center; background: #0c1018; color: #f8fafc;
+        font-family: var(--font-sans);
+      }
+      #rotateOverlay .rotate-card {
+        max-width: 320px; padding: 24px; border: 1px solid var(--border);
+        border-radius: 18px; background: var(--panel);
+      }
+      #rotateOverlay .rotate-icon { font-size: 46px; margin-bottom: 12px; }
+      #rotateOverlay p { margin-top: 8px; color: var(--muted); font-size: 13px; }
+      @media (max-width: 900px) and (orientation: portrait) {
+        #rotateOverlay.active { display: flex; }
+      }
+
       /* Touch Controls (mobile) */
       #touchControls {
         position: fixed;
@@ -886,6 +903,13 @@
   </head>
   <body>
     <canvas id="gameCanvas"></canvas>
+    <div id="rotateOverlay" aria-live="polite">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱↔️</div>
+        <strong>لطفاً گوشی را افقی کنید</strong>
+        <p>بازی برای نمایش کامل و کنترل بهتر، فقط در حالت افقی اجرا می‌شود.</p>
+      </div>
+    </div>
 
     <!-- LOBBY OVERLAY -->
     <div id="lobbyOverlay" class="overlay">
@@ -2939,6 +2963,7 @@
         }
 
         function startPlayerMatch() {
+          enterMobileFullscreen();
           sound.unlock();
           sound.stopBoost();
           sound.playStart();
@@ -2980,6 +3005,10 @@
         }
 
         function exitToLobby() {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+          rotateOverlay.classList.remove('active');
           disconnectMultiplayer();
           sound.stopBoost();
           if (playerSnake) {
@@ -3480,7 +3509,10 @@
           if (playerSnake && viewState === 'PLAYING') {
             camX += (playerSnake.x - camX) * Math.min(1, dt * 11);
             camY += (playerSnake.y - camY) * Math.min(1, dt * 11);
-            const targetZoom = Math.max(0.62, Math.min(1.04, 1.05 - Math.pow(playerSnake.score, 0.35) * 0.045));
+            const mobileView = window.matchMedia('(max-width: 900px)').matches;
+            const targetZoom = mobileView
+              ? Math.max(0.42, Math.min(0.78, 0.82 - Math.pow(playerSnake.score, 0.35) * 0.035))
+              : Math.max(0.62, Math.min(1.04, 1.05 - Math.pow(playerSnake.score, 0.35) * 0.045));
             zoom += (targetZoom - zoom) * Math.min(1, dt * 3);
           } else {
             const leader = snakes.reduce((best, s) => (!best || s.score > best.score ? s : best), null);
@@ -4075,14 +4107,48 @@
 
         // === EVENTS ===
         function resize() {
+          const viewport = window.visualViewport;
+          const width = Math.max(1, Math.floor(viewport?.width || window.innerWidth));
+          const height = Math.max(1, Math.floor(viewport?.height || window.innerHeight));
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.floor(window.innerWidth * dpr);
-          canvas.height = Math.floor(window.innerHeight * dpr);
-          canvas.style.width = `${window.innerWidth}px`;
-          canvas.style.height = `${window.innerHeight}px`;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          updateMobileOrientation();
+        }
+
+        const rotateOverlay = document.getElementById('rotateOverlay');
+        function isMobilePortrait() {
+          return window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches;
+        }
+        function updateMobileOrientation() {
+          rotateOverlay.classList.toggle('active', isMobilePortrait() && viewState !== 'TITLE_MENU');
+        }
+        async function enterMobileFullscreen() {
+          if (!window.matchMedia('(max-width: 900px)').matches) return;
+          try {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+            }
+          } catch (error) {
+            console.debug('Fullscreen is not available in this browser.', error);
+          }
+          try {
+            if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+          } catch (error) {
+            console.debug('Orientation lock is not available; rotate the device manually.', error);
+          }
+          resize();
         }
 
         window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', () => setTimeout(resize, 180));
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+        document.addEventListener('fullscreenchange', () => setTimeout(resize, 80));
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) setTimeout(resize, 100);
+        });
         canvas.addEventListener('pointermove', (e) => {
           if (e.pointerType === 'touch') return;
           pointerActive = true;
