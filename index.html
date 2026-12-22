@@ -3863,17 +3863,29 @@
 
         function renderFrame(time) {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const width = canvas.width / dpr;
-          const height = canvas.height / dpr;
+          // Keep the backing store in sync with the real viewport. visualViewport
+          // can briefly report zero/stale dimensions after fullscreen/orientation changes.
+          const safeWidth = Math.max(1, Math.floor(window.innerWidth || document.documentElement.clientWidth || 1));
+          const safeHeight = Math.max(1, Math.floor(window.innerHeight || document.documentElement.clientHeight || 1));
+          if (canvas.width !== Math.floor(safeWidth * dpr) || canvas.height !== Math.floor(safeHeight * dpr)) {
+            canvas.width = Math.floor(safeWidth * dpr);
+            canvas.height = Math.floor(safeHeight * dpr);
+            canvas.style.width = safeWidth + 'px';
+            canvas.style.height = safeHeight + 'px';
+          }
+          const width = safeWidth;
+          const height = safeHeight;
           const now = Date.now();
           const theme = getArenaTheme();
 
           // Recover the camera if stale coordinates move the arena off-screen.
           if (playerSnake && viewState === "PLAYING") {
             if (!Number.isFinite(playerSnake.x) || !Number.isFinite(playerSnake.y)) { playerSnake.x = 0; playerSnake.y = 0; }
-            const cameraDistance = Math.hypot(camX, camY);
-            if (!Number.isFinite(cameraDistance) || cameraDistance > ARENA_RADIUS * 1.15) { camX = playerSnake.x; camY = playerSnake.y; }
+            if (!Number.isFinite(camX) || !Number.isFinite(camY) || Math.hypot(camX, camY) > ARENA_RADIUS * 1.15) {
+              camX = playerSnake.x; camY = playerSnake.y;
+            }
           }
+          if (!Number.isFinite(zoom) || zoom < 0.15 || zoom > 3) zoom = 0.85;
 
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4326,9 +4338,8 @@
 
         // === EVENTS ===
         function resize() {
-          const viewport = window.visualViewport;
-          const width = Math.max(1, Math.floor(viewport?.width || window.innerWidth));
-          const height = Math.max(1, Math.floor(viewport?.height || window.innerHeight));
+          const width = Math.max(1, Math.floor(window.innerWidth || document.documentElement.clientWidth || 1));
+          const height = Math.max(1, Math.floor(window.innerHeight || document.documentElement.clientHeight || 1));
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.floor(width * dpr);
           canvas.height = Math.floor(height * dpr);
