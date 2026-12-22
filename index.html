@@ -1212,12 +1212,12 @@
         const BASE_SNAKE_RADIUS = 13;
         const MAX_SNAKE_RADIUS = 30;
         const BASE_SPEED = 205;
-        const BOOST_SPEED = 320;
+        const BOOST_SPEED = 390;
         const TURN_RATE = 4.9;
         const SEGMENT_SPACING = 6.2;
         const MIN_BOOST_SCORE = 16;
-        const INITIAL_SCORE = 30;
-        const MAX_FOOD_COUNT = 520;
+        const INITIAL_SCORE = 45;
+        const MAX_FOOD_COUNT = 760;
         const POWERUP_DURATION_MS = 8000;
         const SPAWN_PROTECTION_MS = 2200;
 
@@ -2759,13 +2759,13 @@
         function spawnAmbientFood() {
           const r = Math.pow(Math.random(), 0.58) * (ARENA_RADIUS - 70);
           const a = Math.random() * Math.PI * 2;
-          const isBig = Math.random() < 0.14;
+          const isBig = Math.random() < 0.20;
           foods.push({
             id: nextFoodId++,
             x: Math.cos(a) * r,
             y: Math.sin(a) * r,
             r: isBig ? 7.2 : 4.2 + Math.random() * 1.6,
-            v: isBig ? 5 : 1 + Math.floor(Math.random() * 2),
+            v: isBig ? 8 : 2 + Math.floor(Math.random() * 3),
             c: FOOD_PALETTE[Math.floor(Math.random() * FOOD_PALETTE.length)],
             d: false,
           });
@@ -3466,9 +3466,9 @@
 
             if (canBoost) {
               // Much gentler mass drain so boosting feels exciting & tactical without shrinking too fast!
-              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 2.6);
+              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 1.7);
               s.boostDropTimer += dt;
-              if (s.boostDropTimer >= 0.45 && s.history.length > 4) {
+              if (s.boostDropTimer >= 0.6 && s.history.length > 4) {
                 s.boostDropTimer = 0;
                 const tail = s.history[s.history.length - 1];
                 foods.push({
