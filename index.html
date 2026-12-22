@@ -1830,6 +1830,9 @@
         let nextBotId = 1;
         let powerUpSpawnTimer = 0;
         let playerSnake = null;
+        let multiplayerSocket = null;
+        let multiplayerTimer = null;
+        let multiplayerPlayerId = null;
 
         let camX = 0;
         let camY = 0;
@@ -2708,6 +2711,121 @@
           };
         }
 
+
+        // === REAL-TIME MULTIPLAYER (Cloudflare Durable Objects) ===
+        function applyRemotePlayer(playerId, snapshot) {
+          if (!playerId || !snapshot || !Array.isArray(snapshot.history)) return;
+          const id = `remote_${playerId}`;
+          let remote = snakes.find((snake) => snake.id === id);
+          const skin = {
+            ...getPlayerSkin(),
+            ...(snapshot.skin || {}),
+            colors: Array.isArray(snapshot.skin?.colors) && snapshot.skin.colors.length
+              ? snapshot.skin.colors
+              : getPlayerSkin().colors,
+          };
+          const history = snapshot.history
+            .filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y))
+            .slice(0, 180)
+            .map((point) => ({ x: point.x, y: point.y }));
+          if (history.length < 2) return;
+
+          if (!remote) {
+            remote = createSnake(id, String(snapshot.name || 'بازیکن').slice(0, 18), skin, false, {
+              eyeStyle: snapshot.eyeStyle || 'classic',
+              accessory: snapshot.accessory || 'none',
+              trail: snapshot.trail || 'none',
+            });
+            remote.isRemote = true;
+            remote.protectedUntil = 0;
+            snakes.push(remote);
+          }
+          remote.name = String(snapshot.name || 'بازیکن').slice(0, 18);
+          remote.skin = skin;
+          remote.x = snapshot.x;
+          remote.y = snapshot.y;
+          remote.angle = snapshot.angle || 0;
+          remote.targetAngle = remote.angle;
+          remote.score = Math.max(10, Number(snapshot.score) || INITIAL_SCORE);
+          remote.maxScore = Math.max(remote.maxScore || 0, remote.score);
+          remote.radius = scoreToRadius(remote.score);
+          remote.boosting = Boolean(snapshot.boosting);
+          remote.eyeStyle = snapshot.eyeStyle || remote.eyeStyle;
+          remote.accessory = snapshot.accessory || remote.accessory;
+          remote.trail = snapshot.trail || remote.trail;
+          remote.history = history;
+        }
+
+        function handleMultiplayerMessage(event) {
+          let data;
+          try { data = JSON.parse(event.data); } catch { return; }
+          if (data.type === 'roster' && Array.isArray(data.players)) {
+            for (const item of data.players) applyRemotePlayer(item.playerId, item.snapshot);
+          } else if (data.type === 'state') {
+            applyRemotePlayer(data.playerId, data.player);
+          } else if (data.type === 'left') {
+            snakes = snakes.filter((snake) => snake.id !== `remote_${data.playerId}`);
+          }
+        }
+
+        function sendMultiplayerState() {
+          if (!multiplayerSocket || multiplayerSocket.readyState !== WebSocket.OPEN || !playerSnake) return;
+          const s = playerSnake;
+          multiplayerSocket.send(JSON.stringify({
+            type: 'state',
+            player: {
+              x: s.x, y: s.y, angle: s.angle, score: s.score, boosting: s.boosting,
+              name: playerName,
+              skin: {
+                colors: s.skin.colors,
+                headColor: s.skin.headColor,
+                accentColor: s.skin.accentColor,
+              },
+              eyeStyle: s.eyeStyle,
+              accessory: s.accessory,
+              trail: s.trail,
+              history: s.history.slice(0, 180),
+            },
+          }));
+        }
+
+        function connectMultiplayer() {
+          disconnectMultiplayer();
+          const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+          const url = `${scheme}//${location.host}/ws?room=public&name=${encodeURIComponent(playerName)}`;
+          try {
+            multiplayerSocket = new WebSocket(url);
+            multiplayerSocket.addEventListener('message', handleMultiplayerMessage);
+            multiplayerSocket.addEventListener('open', () => sendMultiplayerState());
+            multiplayerSocket.addEventListener('close', () => {
+              snakes = snakes.filter((snake) => !snake.isRemote);
+              multiplayerPlayerId = null;
+            });
+            multiplayerSocket.addEventListener('error', () => {
+              console.warn('Multiplayer connection failed.');
+            });
+            multiplayerTimer = setInterval(sendMultiplayerState, 100);
+          } catch (error) {
+            console.warn('Multiplayer could not start:', error);
+          }
+        }
+
+        function disconnectMultiplayer() {
+          if (multiplayerTimer) {
+            clearInterval(multiplayerTimer);
+            multiplayerTimer = null;
+          }
+          if (multiplayerSocket) {
+            const socket = multiplayerSocket;
+            multiplayerSocket = null;
+            if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+              socket.close(1000, 'Player left the game');
+            }
+          }
+          multiplayerPlayerId = null;
+          snakes = snakes.filter((snake) => !snake.isRemote);
+        }
+
         function ensureBots() {
           const target = Math.max(8, Math.min(26, config.totalSnakes || 16));
           while (snakes.length < target) {
@@ -2829,9 +2947,11 @@
           hudEl.classList.remove('hidden');
           touchControls.classList.add('visible');
           updateHudDOM();
+          connectMultiplayer();
         }
 
         function exitToLobby() {
+          disconnectMultiplayer();
           sound.stopBoost();
           if (playerSnake) {
             dropLootFromSnake(playerSnake);
@@ -2876,6 +2996,7 @@
           const dur = mins > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : `${secs} ثانیه`;
           goMeta.textContent = `مدت بقا: ${dur} · بیشترین طول در این دست: ${maxScore.toLocaleString('en-US')}`;
 
+          disconnectMultiplayer();
           playerSnake = null;
           viewState = 'GAME_OVER';
           deathShownAt = performance.now();
@@ -3038,6 +3159,7 @@
           // Update snakes
           for (let i = 0; i < snakes.length; i++) {
             const s = snakes[i];
+            if (s.isRemote) continue;
             if (s.isBot) updateBotAI(s, dt);
 
             const diff = normalizeAngle(s.targetAngle - s.angle);
@@ -3084,6 +3206,7 @@
           // Food & Power-up pickups
           for (let si = 0; si < snakes.length; si++) {
             const s = snakes[si];
+            if (s.isRemote) continue;
             const hasMagnet = s.magnetUntil > now;
             const hasDouble = s.doubleUntil > now;
             const eatR = s.radius + 13;
@@ -3147,6 +3270,7 @@
           const dead = new Map();
           for (let i = 0; i < snakes.length; i++) {
             const s = snakes[i];
+            if (s.isRemote) continue;
             if (Math.hypot(s.x, s.y) + s.radius * 0.45 >= ARENA_RADIUS) {
               dead.set(s.id, { snake: s, killer: null, reason: 'wall' });
             }
@@ -3154,11 +3278,11 @@
 
           for (let i = 0; i < snakes.length; i++) {
             const a = snakes[i];
-            if (dead.has(a.id) || a.protectedUntil > now) continue;
+            if (a.isRemote || dead.has(a.id) || a.protectedUntil > now) continue;
             for (let j = 0; j < snakes.length; j++) {
               if (i === j) continue;
               const b = snakes[j];
-              if (dead.has(b.id) || b.protectedUntil > now) continue;
+              if (b.isRemote || dead.has(b.id) || b.protectedUntil > now) continue;
 
               const hdx = a.x - b.x;
               const hdy = a.y - b.y;
