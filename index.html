@@ -1869,6 +1869,10 @@
         let multiplayerTimer = null;
         let multiplayerPlayerId = null;
 
+        // Multiplayer is intentionally paused while the online infrastructure
+        // is being prepared. Keep its implementation intact for later re-enable.
+        const ONLINE_MULTIPLAYER_ENABLED = false;
+
         let camX = 0;
         let camY = 0;
         let zoom = 1;
@@ -2897,6 +2901,11 @@
 
         function connectMultiplayer() {
           disconnectMultiplayer();
+          if (!ONLINE_MULTIPLAYER_ENABLED) {
+            // Offline mode: never open a WebSocket and never create remote snakes.
+            snakes = snakes.filter((snake) => !snake.isRemote);
+            return;
+          }
           let clientId = localStorage.getItem('snakeio_client_id');
           if (!clientId) {
             clientId = crypto.randomUUID();
