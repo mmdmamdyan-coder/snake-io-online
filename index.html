@@ -3478,7 +3478,7 @@
 
             if (canBoost) {
               // Much gentler mass drain so boosting feels exciting & tactical without shrinking too fast!
-              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 7.5);
+              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 12);
               s.boostDropTimer += dt;
               if (s.boostDropTimer >= 0.6 && s.history.length > 4) {
                 s.boostDropTimer = 0;
