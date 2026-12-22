@@ -2871,8 +2871,14 @@
 
         function connectMultiplayer() {
           disconnectMultiplayer();
+          let clientId = localStorage.getItem('snakeio_client_id');
+          if (!clientId) {
+            clientId = crypto.randomUUID();
+            localStorage.setItem('snakeio_client_id', clientId);
+          }
           const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-          const url = `${scheme}//${location.host}/ws?room=public&name=${encodeURIComponent(playerName)}`;
+          const params = new URLSearchParams({ room: 'public', name: playerName, clientId });
+          const url = `${scheme}//${location.host}/ws?${params.toString()}`;
           try {
             multiplayerSocket = new WebSocket(url);
             multiplayerSocket.addEventListener('message', handleMultiplayerMessage);
