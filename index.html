@@ -664,21 +664,6 @@
         pointer-events: auto;
       }
 
-      .minimap-wrap {
-        position: absolute;
-        left: 16px;
-        top: 16px;
-        right: auto;
-        bottom: auto;
-      }
-
-      #minimapCanvas {
-        width: 126px;
-        height: 126px;
-        border-radius: 50%;
-        display: block;
-      }
-
       .bottom-left-feed {
         position: absolute;
         left: 16px;
@@ -701,14 +686,19 @@
         font-weight: 600;
       }
 
-      .powerup-chip.magnet {
-        border: 1px solid rgba(56, 189, 248, 0.55);
-        color: #bae6fd;
-      }
-
       .powerup-chip.double {
         border: 1px solid rgba(251, 191, 36, 0.55);
         color: #fde68a;
+      }
+
+      .powerup-chip.shield {
+        border: 1px solid rgba(56, 189, 248, 0.6);
+        color: #bae6fd;
+      }
+
+      .powerup-chip.turbo {
+        border: 1px solid rgba(192, 132, 252, 0.6);
+        color: #e9d5ff;
       }
 
       .kill-feed {
@@ -909,7 +899,6 @@
         .stat-cell small { font-size: 8px; } .stat-cell strong { font-size: 12px; }
         .stat-cell.rank strong, .stat-cell.kills strong { font-size: 11px; }
         .hud-actions { gap: 4px; } .hud-actions .icon-btn { height: 29px; min-width: 29px; padding: 0 7px; }
-        #minimapCanvas { width: 76px; height: 76px; } .minimap-wrap { left: 8px; top: 8px; right: auto; bottom: auto; }
         .bottom-left-feed { left: 8px; bottom: 8px; max-width: 180px; gap: 4px; }
         .kill-item, .powerup-chip { font-size: 9px; padding: 3px 6px; }
         #touchControls { bottom: 8px; padding-left: 12px; padding-right: 12px; }
@@ -1150,10 +1139,6 @@
             <span>منو</span>
           </button>
         </div>
-      </div>
-
-      <div class="minimap-wrap">
-        <canvas id="minimapCanvas" width="126" height="126"></canvas>
       </div>
 
       <div class="bottom-left-feed">
@@ -1874,9 +1859,6 @@
         const ctx = canvas.getContext('2d');
         const previewCanvas = document.getElementById('previewCanvas');
         const pCtx = previewCanvas.getContext('2d');
-        const minimapCanvas = document.getElementById('minimapCanvas');
-        const mCtx = minimapCanvas.getContext('2d');
-
         const lobbyOverlay = document.getElementById('lobbyOverlay');
         const lobbyCount = document.getElementById('lobbyCount');
         const lobbyForm = document.getElementById('lobbyForm');
@@ -2790,7 +2772,7 @@
             id: nextPowerUpId++,
             x: Math.cos(a) * r,
             y: Math.sin(a) * r,
-            type: Math.random() < 0.5 ? 'magnet' : 'double',
+            type: ['double', 'shield', 'turbo'][Math.floor(Math.random() * 3)],
           });
         }
 
@@ -2848,8 +2830,9 @@
             radius: scoreToRadius(score),
             spawnedAt: now,
             protectedUntil: now + (isBot ? 1000 : SPAWN_PROTECTION_MS),
-            magnetUntil: 0,
             doubleUntil: 0,
+            shieldUntil: 0,
+            turboUntil: 0,
             boostDropTimer: 0,
             history,
             botTimer: 0,
@@ -3472,7 +3455,8 @@
 
             const canBoost = s.boosting && s.score > MIN_BOOST_SCORE;
             s.boosting = canBoost;
-            const speed = canBoost ? BOOST_SPEED : BASE_SPEED;
+            const abilitySpeed = s.turboUntil > now ? 1.28 : 1;
+            const speed = (canBoost ? BOOST_SPEED : BASE_SPEED) * abilitySpeed;
             s.x += Math.cos(s.angle) * speed * dt;
             s.y += Math.sin(s.angle) * speed * dt;
 
@@ -3511,12 +3495,9 @@
           for (let si = 0; si < snakes.length; si++) {
             const s = snakes[si];
             if (s.isRemote) continue;
-            const hasMagnet = s.magnetUntil > now;
             const hasDouble = s.doubleUntil > now;
             const eatR = s.radius + 13;
             const eatRSq = eatR * eatR;
-            const magR = hasMagnet ? 165 : s.radius + 42;
-            const magRSq = magR * magR;
             let gained = 0;
 
             for (let fi = foods.length - 1; fi >= 0; fi--) {
@@ -3527,11 +3508,6 @@
               if (dSq <= eatRSq) {
                 gained += hasDouble ? f.v * 2 : f.v;
                 foods.splice(fi, 1);
-              } else if (dSq <= magRSq) {
-                const d = Math.sqrt(dSq) || 1;
-                const pull = (hasMagnet ? 380 : 190) * dt;
-                f.x += (dx / d) * pull;
-                f.y += (dy / d) * pull;
               }
             }
 
@@ -3554,17 +3530,18 @@
               const pr = s.radius + 22;
               if (dx * dx + dy * dy <= pr * pr) {
                 powerUps.splice(pi, 1);
-                if (pu.type === 'magnet') s.magnetUntil = now + POWERUP_DURATION_MS;
-                else s.doubleUntil = now + POWERUP_DURATION_MS;
+                if (pu.type === 'double') s.doubleUntil = now + POWERUP_DURATION_MS;
+                else if (pu.type === 'shield') s.shieldUntil = now + POWERUP_DURATION_MS;
+                else if (pu.type === 'turbo') s.turboUntil = now + POWERUP_DURATION_MS;
                 if (s === playerSnake) {
+                  const ability = pu.type === 'double'
+                    ? { name: 'امتیاز ۲ برابر', color: '#fbbf24' }
+                    : pu.type === 'shield'
+                      ? { name: 'سپر محافظ', color: '#38bdf8' }
+                      : { name: 'سرعت برق‌آسا', color: '#c084fc' };
                   sound.playPowerUp();
-                  spawnBurst(s.x, s.y, pu.type === 'magnet' ? '#38bdf8' : '#f59e0b', 16);
-                  addFloatingText(
-                    s.x, s.y - s.radius - 22,
-                    pu.type === 'magnet' ? 'آهنربا فعال شد' : 'امتیاز ۲ برابر',
-                    pu.type === 'magnet' ? '#38bdf8' : '#fbbf24',
-                    1.2,
-                  );
+                  spawnBurst(s.x, s.y, ability.color, 18);
+                  addFloatingText(s.x, s.y - s.radius - 22, ability.name, ability.color, 1.2);
                 }
               }
             }
@@ -3576,7 +3553,7 @@
           // Each client checks its own player against every remote player's
           // latest interpolated position and body. The other client performs
           // the reciprocal check for its own player.
-          if (playerSnake && !playerSnake.isRemote && playerSnake.protectedUntil <= now) {
+          if (playerSnake && !playerSnake.isRemote && playerSnake.protectedUntil <= now && playerSnake.shieldUntil <= now) {
             for (const other of snakes) {
               if (!other.isRemote || other.protectedUntil > now) continue;
               const headDistance = playerSnake.radius + other.radius;
@@ -3632,11 +3609,11 @@
 
           for (let i = 0; i < snakes.length; i++) {
             const a = snakes[i];
-            if (a.isRemote || dead.has(a.id) || a.protectedUntil > now) continue;
+            if (a.isRemote || dead.has(a.id) || a.protectedUntil > now || a.shieldUntil > now) continue;
             for (let j = 0; j < snakes.length; j++) {
               if (i === j) continue;
               const b = snakes[j];
-              if (b.isRemote || dead.has(b.id) || b.protectedUntil > now) continue;
+              if (b.isRemote || dead.has(b.id) || b.protectedUntil > now || b.shieldUntil > now) continue;
 
               const hdx = a.x - b.x;
               const hdy = a.y - b.y;
@@ -4169,21 +4146,12 @@
               ctx.stroke();
               ctx.setLineDash([]);
             }
-            if (s.magnetUntil > now) {
-              ctx.strokeStyle = '#38bdf8';
-              ctx.lineWidth = 2.5;
-              ctx.globalAlpha = 0.55 + Math.sin(time * 8) * 0.2;
+            if (s.doubleUntil > now || s.shieldUntil > now || s.turboUntil > now) {
+              ctx.strokeStyle = s.shieldUntil > now ? '#38bdf8' : s.turboUntil > now ? '#c084fc' : '#fbbf24';
+              ctx.lineWidth = s.shieldUntil > now ? 3 : 2.5;
+              ctx.globalAlpha = 0.72 + Math.sin(time * 9) * 0.16;
               ctx.beginPath();
-              ctx.arc(hx, hy, headR + 16 + Math.sin(time * 6) * 3, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.globalAlpha = 1;
-            }
-            if (s.doubleUntil > now) {
-              ctx.strokeStyle = '#fbbf24';
-              ctx.lineWidth = 2.5;
-              ctx.globalAlpha = 0.7;
-              ctx.beginPath();
-              ctx.arc(hx, hy, headR + 11, 0, Math.PI * 2);
+              ctx.arc(hx, hy, headR + (s.shieldUntil > now ? 17 : 11) + Math.sin(time * 6) * 2, 0, Math.PI * 2);
               ctx.stroke();
               ctx.globalAlpha = 1;
             }
@@ -4245,82 +4213,7 @@
 
           ctx.restore();
 
-          // Minimap
-          if (viewState === 'PLAYING') {
-            const size = minimapCanvas.width;
-            const half = size / 2;
-            const radius = half - 5;
-            mCtx.clearRect(0, 0, size, size);
-            mCtx.save();
-            mCtx.beginPath();
-            mCtx.arc(half, half, radius, 0, Math.PI * 2);
-            mCtx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-            mCtx.fill();
-            mCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-            mCtx.lineWidth = 1.5;
-            mCtx.stroke();
 
-            mCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-            mCtx.lineWidth = 1;
-            mCtx.beginPath();
-            mCtx.arc(half, half, radius * 0.5, 0, Math.PI * 2);
-            mCtx.stroke();
-            mCtx.beginPath();
-            mCtx.moveTo(half - radius + 6, half);
-            mCtx.lineTo(half + radius - 6, half);
-            mCtx.moveTo(half, half - radius + 6);
-            mCtx.lineTo(half, half + radius - 6);
-            mCtx.stroke();
-
-            // Clip live world markers to the real circular arena.
-            mCtx.save();
-            mCtx.beginPath();
-            mCtx.arc(half, half, radius - 2, 0, Math.PI * 2);
-            mCtx.clip();
-
-            // Actual food positions, sampled to keep the minimap lightweight.
-            const foodStep = Math.max(1, Math.ceil(foods.length / 260));
-            for (let i = 0; i < foods.length; i += foodStep) {
-              const food = foods[i];
-              const fx = half + (food.x / ARENA_RADIUS) * (radius - 6);
-              const fy = half + (food.y / ARENA_RADIUS) * (radius - 6);
-              mCtx.beginPath();
-              mCtx.arc(fx, fy, food.d ? 1.8 : 1.25, 0, Math.PI * 2);
-              mCtx.fillStyle = food.c || '#a3e635';
-              mCtx.globalAlpha = 0.78;
-              mCtx.fill();
-            }
-            mCtx.globalAlpha = 1;
-
-            // Actual power-up positions.
-            for (let i = 0; i < powerUps.length; i++) {
-              const item = powerUps[i];
-              const px = half + (item.x / ARENA_RADIUS) * (radius - 6);
-              const py = half + (item.y / ARENA_RADIUS) * (radius - 6);
-              mCtx.beginPath();
-              mCtx.arc(px, py, 3.2, 0, Math.PI * 2);
-              mCtx.fillStyle = item.type === 'magnet' ? '#38bdf8' : '#fbbf24';
-              mCtx.fill();
-            }
-
-            for (let i = 0; i < snakes.length; i++) {
-              const s = snakes[i];
-              const isMe = s === playerSnake;
-              const px = half + (s.x / ARENA_RADIUS) * (radius - 6);
-              const py = half + (s.y / ARENA_RADIUS) * (radius - 6);
-              mCtx.beginPath();
-              mCtx.arc(px, py, isMe ? 4.2 : Math.max(2, Math.min(4, s.radius / 6)), 0, Math.PI * 2);
-              mCtx.fillStyle = isMe ? '#fde047' : s.skin.headColor;
-              mCtx.fill();
-              if (isMe) {
-                mCtx.strokeStyle = '#0f172a';
-                mCtx.lineWidth = 1.5;
-                mCtx.stroke();
-              }
-            }
-            mCtx.restore();
-            mCtx.restore();
-          }
         }
 
         function updateHudDOM() {
@@ -4353,11 +4246,17 @@
           }).join('');
 
           let puHtml = '';
-          if (playerSnake && playerSnake.magnetUntil > now) {
-            puHtml += `<div class="powerup-chip magnet"><span>آهنربا</span><span class="tabular" style="font-family:var(--font-mono)">${((playerSnake.magnetUntil - now) / 1000).toFixed(1)}s</span></div>`;
-          }
-          if (playerSnake && playerSnake.doubleUntil > now) {
-            puHtml += `<div class="powerup-chip double"><span>امتیاز ۲ برابر</span><span class="tabular" style="font-family:var(--font-mono)">${((playerSnake.doubleUntil - now) / 1000).toFixed(1)}s</span></div>`;
+          if (playerSnake) {
+            const activeAbilities = [
+              ['doubleUntil', 'امتیاز ۲ برابر', 'double'],
+              ['shieldUntil', 'سپر محافظ', 'shield'],
+              ['turboUntil', 'سرعت برق‌آسا', 'turbo'],
+            ];
+            for (const [field, label, cls] of activeAbilities) {
+              if (playerSnake[field] > now) {
+                puHtml += `<div class="powerup-chip ${cls}"><span>${label}</span><span class="tabular" style="font-family:var(--font-mono)">${((playerSnake[field] - now) / 1000).toFixed(1)}s</span></div>`;
+              }
+            }
           }
           powerupList.innerHTML = puHtml;
 
