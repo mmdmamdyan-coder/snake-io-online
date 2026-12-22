@@ -3863,38 +3863,15 @@
 
         function renderFrame(time) {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          // Keep the backing store in sync with the real viewport. visualViewport
-          // can briefly report zero/stale dimensions after fullscreen/orientation changes.
-          const safeWidth = Math.max(1, Math.floor(window.innerWidth || document.documentElement.clientWidth || 1));
-          const safeHeight = Math.max(1, Math.floor(window.innerHeight || document.documentElement.clientHeight || 1));
-          if (canvas.width !== Math.floor(safeWidth * dpr) || canvas.height !== Math.floor(safeHeight * dpr)) {
-            canvas.width = Math.floor(safeWidth * dpr);
-            canvas.height = Math.floor(safeHeight * dpr);
-            canvas.style.width = safeWidth + 'px';
-            canvas.style.height = safeHeight + 'px';
-          }
-          const width = safeWidth;
-          const height = safeHeight;
+          const width = canvas.width / dpr;
+          const height = canvas.height / dpr;
           const now = Date.now();
           const theme = getArenaTheme();
-
-          // Recover the camera if stale coordinates move the arena off-screen.
-          if (playerSnake && viewState === "PLAYING") {
-            if (!Number.isFinite(playerSnake.x) || !Number.isFinite(playerSnake.y)) { playerSnake.x = 0; playerSnake.y = 0; }
-            if (!Number.isFinite(camX) || !Number.isFinite(camY) || Math.hypot(camX, camY) > ARENA_RADIUS * 1.15) {
-              camX = playerSnake.x; camY = playerSnake.y;
-            }
-          }
-          if (!Number.isFinite(zoom) || zoom < 0.15 || zoom > 3) zoom = 0.85;
 
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           ctx.fillStyle = theme.outer;
-          ctx.fillRect(0, 0, width, height);
-          // Always paint a visible arena base in screen space. This prevents a
-          // stale transform/clip from leaving the whole playfield looking empty.
-          ctx.fillStyle = theme.floor;
           ctx.fillRect(0, 0, width, height);
 
           ctx.save();
@@ -4245,34 +4222,6 @@
           }
 
           ctx.restore();
-
-          // Screen-space player fallback: keep the player visible even if a
-          // browser loses the world transform after fullscreen/orientation changes.
-          if (viewState === 'PLAYING' && playerSnake && Array.isArray(playerSnake.history)) {
-            const pts = playerSnake.history;
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = playerSnake.skin.colors[1];
-            ctx.lineWidth = Math.max(10, playerSnake.radius * 1.65 * zoom);
-            ctx.beginPath();
-            for (let i = 0; i < pts.length; i++) {
-              const sx = width / 2 + (pts[i].x - camX) * zoom;
-              const sy = height / 2 + (pts[i].y - camY) * zoom;
-              if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-            }
-            ctx.stroke();
-            const hx = width / 2 + (playerSnake.x - camX) * zoom;
-            const hy = height / 2 + (playerSnake.y - camY) * zoom;
-            ctx.fillStyle = playerSnake.skin.headColor;
-            ctx.beginPath();
-            ctx.arc(hx, hy, Math.max(8, playerSnake.radius * zoom), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.restore();
-          }
 
           // Minimap
           if (viewState === 'PLAYING') {
