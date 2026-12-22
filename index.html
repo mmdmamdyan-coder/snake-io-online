@@ -3892,6 +3892,10 @@
 
           ctx.fillStyle = theme.outer;
           ctx.fillRect(0, 0, width, height);
+          // Always paint a visible arena base in screen space. This prevents a
+          // stale transform/clip from leaving the whole playfield looking empty.
+          ctx.fillStyle = theme.floor;
+          ctx.fillRect(0, 0, width, height);
 
           ctx.save();
           ctx.translate(width / 2, height / 2);
@@ -4241,6 +4245,34 @@
           }
 
           ctx.restore();
+
+          // Screen-space player fallback: keep the player visible even if a
+          // browser loses the world transform after fullscreen/orientation changes.
+          if (viewState === 'PLAYING' && playerSnake && Array.isArray(playerSnake.history)) {
+            const pts = playerSnake.history;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = playerSnake.skin.colors[1];
+            ctx.lineWidth = Math.max(10, playerSnake.radius * 1.65 * zoom);
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const sx = width / 2 + (pts[i].x - camX) * zoom;
+              const sy = height / 2 + (pts[i].y - camY) * zoom;
+              if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            const hx = width / 2 + (playerSnake.x - camX) * zoom;
+            const hy = height / 2 + (playerSnake.y - camY) * zoom;
+            ctx.fillStyle = playerSnake.skin.headColor;
+            ctx.beginPath();
+            ctx.arc(hx, hy, Math.max(8, playerSnake.radius * zoom), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+          }
 
           // Minimap
           if (viewState === 'PLAYING') {
