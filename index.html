@@ -4113,7 +4113,8 @@
             ctx.font = '700 14px "Outfit", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(isMag ? 'M' : '2×', pu.x, pu.y + 0.5);
+            const powerUpLabels = { magnet: 'M', double: '2×', shield: 'S', turbo: 'T' };
+            ctx.fillText(powerUpLabels[pu.type] || '?', pu.x, pu.y + 0.5);
           }
 
           // Particles (circle / star / ring trails!)
