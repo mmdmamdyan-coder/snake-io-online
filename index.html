@@ -2750,8 +2750,21 @@
         // === REAL-TIME MULTIPLAYER (Cloudflare Durable Objects) ===
         function applyRemotePlayer(playerId, snapshot) {
           if (!playerId || !snapshot || !Array.isArray(snapshot.history)) return;
-          const id = `remote_${playerId}`;
-          let remote = snakes.find((snake) => snake.id === id);
+          // Use the persistent browser client ID as identity, not the
+          // temporary WebSocket session ID. Reconnects then update one snake
+          // instead of leaving frozen copies from older sessions.
+          const remoteClientId = String(snapshot.clientId || playerId);
+          const id = `remote_${remoteClientId}`;
+          // Clean up any duplicate/stale copies belonging to this same client.
+          let kept = false;
+          snakes = snakes.filter((snake) => {
+            if (!snake.isRemote) return true;
+            const sameClient = snake._remoteClientId === remoteClientId || snake.id === id;
+            if (!sameClient) return true;
+            if (!kept) { kept = true; return true; }
+            return false;
+          });
+          let remote = snakes.find((snake) => snake.id === id || snake._remoteClientId === remoteClientId);
           const skin = {
             ...getPlayerSkin(),
             ...(snapshot.skin || {}),
@@ -2775,6 +2788,8 @@
             remote.protectedUntil = 0;
             snakes.push(remote);
           }
+          remote.id = id;
+          remote._remoteClientId = remoteClientId;
           remote.name = String(snapshot.name || 'بازیکن').slice(0, 18);
           remote.skin = skin;
           // Keep the currently rendered position; only update interpolation targets.
@@ -2838,11 +2853,22 @@
             return;
           }
           if (data.type === 'roster' && Array.isArray(data.players)) {
+            const activeClients = new Set(data.players.map((item) =>
+              String(item.snapshot?.clientId || item.playerId)
+            ));
+            // A roster is the authoritative list at connection time; remove
+            // remote ghosts left behind by a previous connection/session.
+            snakes = snakes.filter((snake) =>
+              !snake.isRemote || activeClients.has(String(snake._remoteClientId || snake.id.replace(/^remote_/, '')))
+            );
             for (const item of data.players) applyRemotePlayer(item.playerId, item.snapshot);
           } else if (data.type === 'state') {
             applyRemotePlayer(data.playerId, data.player);
           } else if (data.type === 'left') {
-            snakes = snakes.filter((snake) => snake.id !== `remote_${data.playerId}`);
+            const departedId = String(data.clientId || data.playerId);
+            snakes = snakes.filter((snake) =>
+              !snake.isRemote || String(snake._remoteClientId || snake.id.replace(/^remote_/, '')) !== departedId
+            );
           }
         }
 
