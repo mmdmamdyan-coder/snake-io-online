@@ -881,6 +881,37 @@
         }
       }
 
+      /* Keep the whole mobile lobby and customization flow landscape-friendly. */
+      @media (max-width: 900px) and (orientation: landscape) {
+        #lobbyOverlay:not(.hidden) {
+          overflow-y: auto;
+          align-items: stretch;
+          justify-content: center;
+          padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        }
+        #lobbyForm {
+          width: min(760px, 96vw);
+          max-width: 760px;
+          display: grid;
+          grid-template-columns: minmax(210px, 0.85fr) minmax(300px, 1.15fr);
+          column-gap: 18px;
+          align-items: start;
+          margin: 8px auto;
+        }
+        #lobbyForm .hero-title,
+        #lobbyForm .preview-box,
+        #lobbyForm .field,
+        #lobbyForm .tabs,
+        #lobbyForm .tab-panel,
+        #lobbyForm .btn-primary,
+        #lobbyForm .controls-hint { grid-column: 1 / -1; }
+        #lobbyForm .hero-title { margin-bottom: 4px; }
+        #lobbyForm .preview-box { max-width: 420px; justify-self: center; }
+        #lobbyForm .tab-panel { min-height: 0; }
+        #lobbyForm .opt-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        .top-bar { padding-top: max(8px, env(safe-area-inset-top)); }
+      }
+
       @media (max-width: 640px) {
         .leaderboard {
           width: 170px;
@@ -1149,7 +1180,7 @@
         const BASE_SNAKE_RADIUS = 13;
         const MAX_SNAKE_RADIUS = 30;
         const BASE_SPEED = 205;
-        const BOOST_SPEED = 370;
+        const BOOST_SPEED = 250;
         const TURN_RATE = 4.9;
         const SEGMENT_SPACING = 6.2;
         const MIN_BOOST_SCORE = 16;
@@ -1201,6 +1232,7 @@
           { id: 'horns', label: 'شاخ' },
           { id: 'glasses', label: 'عینک' },
           { id: 'hat', label: 'کلاه' },
+          { id: 'bow', label: 'پاپیون' },
         ];
 
         const TRAIL_STYLES = [
@@ -1248,8 +1280,8 @@
           skinId: 'emerald',
           customColors: ['#10b981', '#059669', '#fde047'],
           pattern: 'scales',
-          eyeStyle: 'classic',
-          accessory: 'none',
+          eyeStyle: 'cute',
+          accessory: 'bow',
           trail: 'sparks',
           arenaTheme: 'slate',
           gridStyle: 'dots',
@@ -1379,7 +1411,8 @@
             if (this.ctx && !this.musicGain) {
               this.musicGain = this.ctx.createGain();
               this.musicGain.gain.value = this.musicEnabled ? 0.44 : 0.0001;
-              this.musicGain.connect(this.masterComp || this.ctx.destination);
+              // Keep music on its own output: boost sound effects must not pump the music compressor.
+              this.musicGain.connect(this.ctx.destination);
             }
             if (this.musicEnabled && !this.musicTimer) {
               this.startMusic();
@@ -2205,9 +2238,9 @@
         function drawSnakeHeadDetails(c, hx, hy, angle, headR, skin, eyeStyle, accessory) {
           // Eyes
           const eyeDist = headR * 0.52;
-          const eyeSpread = eyeStyle === 'cute' ? 0.62 : 0.58;
-          const eyeR = Math.max(3.8, headR * (eyeStyle === 'cute' ? 0.36 : 0.31));
-          const pupilR = eyeR * (eyeStyle === 'cute' ? 0.6 : 0.56);
+          const eyeSpread = eyeStyle === 'cute' ? 0.68 : 0.58;
+          const eyeR = Math.max(4.8, headR * (eyeStyle === 'cute' ? 0.43 : 0.31));
+          const pupilR = eyeR * (eyeStyle === 'cute' ? 0.72 : 0.56);
 
           if (eyeStyle === 'visor') {
             c.save();
@@ -2373,6 +2406,35 @@
             c.moveTo(headR * 0.5, -headR * 0.18);
             c.lineTo(headR * 0.5, headR * 0.18);
             c.stroke();
+            c.restore();
+          } else if (accessory === 'bow') {
+            c.save();
+            c.translate(hx, hy);
+            c.rotate(angle);
+            c.translate(-headR * 0.38, -headR * 0.58);
+            // Cute layered bow with soft outline, folds and a shiny center gem.
+            c.lineWidth = Math.max(1.2, headR * 0.075);
+            c.strokeStyle = '#9f1239';
+            c.fillStyle = '#fb7185';
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.quadraticCurveTo(-headR * 0.95, -headR * 0.95, -headR * 1.05, -headR * 0.28);
+            c.quadraticCurveTo(-headR * 0.92, headR * 0.35, 0, 0);
+            c.fill(); c.stroke();
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.quadraticCurveTo(headR * 0.95, -headR * 0.95, headR * 1.05, -headR * 0.28);
+            c.quadraticCurveTo(headR * 0.92, headR * 0.35, 0, 0);
+            c.fill(); c.stroke();
+            c.fillStyle = '#fecdd3';
+            c.beginPath();
+            c.ellipse(-headR * 0.55, -headR * 0.28, headR * 0.13, headR * 0.28, -0.45, 0, Math.PI * 2);
+            c.ellipse(headR * 0.55, -headR * 0.28, headR * 0.13, headR * 0.28, 0.45, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#f43f5e';
+            c.beginPath(); c.arc(0, 0, headR * 0.2, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = '#ffe4e6'; c.lineWidth = 1;
+            c.beginPath(); c.arc(-headR * 0.04, -headR * 0.05, headR * 0.075, 0, Math.PI * 2); c.stroke();
             c.restore();
           } else if (accessory === 'hat') {
             c.save();
