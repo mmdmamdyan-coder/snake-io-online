@@ -2935,6 +2935,17 @@
             accessory: config.accessory,
             trail: config.trail,
           });
+          // Spawn human players near the shared arena center so they can find one another.
+          const sharedSpawnAngle = Math.random() * Math.PI * 2;
+          const sharedSpawnDistance = 80 + Math.random() * 180;
+          playerSnake.x = Math.cos(sharedSpawnAngle) * sharedSpawnDistance;
+          playerSnake.y = Math.sin(sharedSpawnAngle) * sharedSpawnDistance;
+          playerSnake.angle = sharedSpawnAngle;
+          playerSnake.targetAngle = sharedSpawnAngle;
+          playerSnake.history = Array.from({ length: scoreToSegmentCount(playerSnake.score) }, (_, i) => ({
+            x: playerSnake.x - Math.cos(sharedSpawnAngle) * i * SEGMENT_SPACING,
+            y: playerSnake.y - Math.sin(sharedSpawnAngle) * i * SEGMENT_SPACING,
+          }));
           snakes.push(playerSnake);
           ensureBots();
           camX = playerSnake.x;
