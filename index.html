@@ -4477,16 +4477,41 @@
 
         let lastTime = performance.now();
         let hudTimer = 0;
+        let runtimeErrorShown = false;
+        function showRuntimeError(error) {
+          if (runtimeErrorShown) return;
+          runtimeErrorShown = true;
+          const message = String(error && (error.stack || error.message) || error).slice(0, 900);
+          let panel = document.getElementById('runtimeErrorPanel');
+          if (!panel) {
+            panel = document.createElement('pre');
+            panel.id = 'runtimeErrorPanel';
+            panel.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;max-height:42vh;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;background:#300;color:#fff;padding:12px;border:2px solid #f66;border-radius:10px;font:12px monospace;user-select:text;pointer-events:auto';
+            document.body.appendChild(panel);
+          }
+          panel.textContent = 'GAME RUNTIME ERROR\\n' + message;
+          try {
+            ctx.setTransform(1,0,0,1,0,0);
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+          } catch (_) {}
+        }
+        window.addEventListener('error', (event) => showRuntimeError(event.error || event.message));
+        window.addEventListener('unhandledrejection', (event) => showRuntimeError(event.reason));
         function loop(now) {
-          const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
-          lastTime = now;
-          updateSimulation(dt);
-          renderFrame(now / 1000);
-          renderPreviewCanvas(now / 1000);
-          hudTimer += dt;
-          if (hudTimer >= 0.12) {
-            hudTimer = 0;
-            updateHudDOM();
+          try {
+            const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
+            lastTime = now;
+            updateSimulation(dt);
+            renderFrame(now / 1000);
+            renderPreviewCanvas(now / 1000);
+            hudTimer += dt;
+            if (hudTimer >= 0.12) {
+              hudTimer = 0;
+              updateHudDOM();
+            }
+          } catch (error) {
+            showRuntimeError(error);
           }
           requestAnimationFrame(loop);
         }
