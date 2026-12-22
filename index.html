@@ -957,17 +957,6 @@
         .bottom-left-feed {
           display: none;
         }
-        .minimap-wrap {
-          display: block;
-          left: 8px;
-          top: 8px;
-          right: auto;
-          bottom: auto;
-        }
-        #minimapCanvas {
-          width: 64px;
-          height: 64px;
-        }
         #touchControls.visible {
           display: flex;
         }
@@ -4004,12 +3993,12 @@
           // Power-ups
           for (let i = 0; i < powerUps.length; i++) {
             const pu = powerUps[i];
-            const isMag = pu.type === 'magnet';
-            const col = isMag ? '#38bdf8' : '#f59e0b';
+            const abilityColors = { double: '#fbbf24', shield: '#38bdf8', turbo: '#c084fc' };
+            const col = abilityColors[pu.type] || '#fbbf24';
             const r = 19 * (1 + Math.sin(time * 5 + pu.id) * 0.1);
             ctx.save();
             ctx.translate(pu.x, pu.y);
-            ctx.fillStyle = isMag ? 'rgba(56, 189, 248, 0.16)' : 'rgba(245, 158, 11, 0.16)';
+            ctx.fillStyle = pu.type === 'shield' ? 'rgba(56, 189, 248, 0.16)' : pu.type === 'turbo' ? 'rgba(192, 132, 252, 0.16)' : 'rgba(245, 158, 11, 0.16)';
             ctx.beginPath();
             ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2);
             ctx.fill();
