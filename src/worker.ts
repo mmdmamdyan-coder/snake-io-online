@@ -62,6 +62,8 @@ export class GameRoom extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(state);
     server.send(JSON.stringify({ type: "roster", players }));
+    // Ask already-connected clients to immediately publish a fresh snapshot for the newcomer.
+    this.broadcast({ type: "request_state" }, server);
     this.broadcast({ type: "joined", playerId, name }, server);
 
     return new Response(null, { status: 101, webSocket: client });
