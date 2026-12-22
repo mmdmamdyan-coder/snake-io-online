@@ -4308,8 +4308,11 @@
           hudKills.textContent = playerSnake ? String(playerSnake.kills) : '0';
 
           const topRows = sorted.slice(0, 10);
-          // If the player is outside the top ten, show them in row six.
-          if (playerSnake && myRank > 10) topRows[5] = playerSnake;
+          // Keep the player's real rank label, but place them in a responsive display slot.
+          if (playerSnake && myRank > 10) {
+            const playerDisplayIndex = window.matchMedia('(max-width: 900px)').matches ? 5 : 9;
+            topRows[playerDisplayIndex] = playerSnake;
+          }
           lbList.innerHTML = topRows.map((s) => {
             const idx = sorted.indexOf(s);
             const isMe = s === playerSnake;
