@@ -2781,10 +2781,35 @@
           remote.eyeStyle = snapshot.eyeStyle || remote.eyeStyle;
           remote.accessory = snapshot.accessory || remote.accessory;
           remote.trail = snapshot.trail || remote.trail;
-          remote.targetX = snapshot.x;
-          remote.targetY = snapshot.y;
+          // Estimate remote velocity from consecutive network snapshots and
+          // predict a short distance ahead to compensate for network latency.
+          const receivedAt = performance.now();
+          const previousAt = remote._lastSnapshotAt;
+          if (Number.isFinite(remote._lastSnapshotX) && Number.isFinite(remote._lastSnapshotY) &&
+              Number.isFinite(previousAt) && receivedAt > previousAt) {
+            const sampleSeconds = Math.max(0.016, Math.min(0.25, (receivedAt - previousAt) / 1000));
+            const rawVx = (snapshot.x - remote._lastSnapshotX) / sampleSeconds;
+            const rawVy = (snapshot.y - remote._lastSnapshotY) / sampleSeconds;
+            const measuredSpeed = Math.hypot(rawVx, rawVy);
+            const maxPredictionSpeed = Math.max(180, (typeof BASE_SPEED === 'number' ? BASE_SPEED : 220) * 2.8);
+            const scale = measuredSpeed > maxPredictionSpeed ? maxPredictionSpeed / measuredSpeed : 1;
+            const velocityBlend = 0.55;
+            remote._networkVx = (remote._networkVx || 0) * (1 - velocityBlend) + rawVx * scale * velocityBlend;
+            remote._networkVy = (remote._networkVy || 0) * (1 - velocityBlend) + rawVy * scale * velocityBlend;
+          } else {
+            remote._networkVx = 0;
+            remote._networkVy = 0;
+          }
+          remote._lastSnapshotX = snapshot.x;
+          remote._lastSnapshotY = snapshot.y;
+          remote._lastSnapshotAt = receivedAt;
+          const predictionSeconds = Math.min(0.12, Math.max(0, (receivedAt - (remote._lastSnapshotAt || receivedAt)) / 1000) + 0.10);
+          const predictX = (remote._networkVx || 0) * predictionSeconds;
+          const predictY = (remote._networkVy || 0) * predictionSeconds;
+          remote.targetX = snapshot.x + predictX;
+          remote.targetY = snapshot.y + predictY;
           remote.targetAngle = snapshot.angle || 0;
-          remote.targetHistory = history;
+          remote.targetHistory = history.map((point) => ({ x: point.x + predictX, y: point.y + predictY }));
           remote.targetScore = Math.max(10, Number(snapshot.score) || INITIAL_SCORE);
           remote.targetBoosting = Boolean(snapshot.boosting);
           if (!Number.isFinite(remote.x) || !Number.isFinite(remote.y)) {
@@ -3218,7 +3243,7 @@
           for (let i = 0; i < snakes.length; i++) {
             const s = snakes[i];
             if (s.isRemote) {
-              const blend = Math.min(1, dt * 14);
+              const blend = Math.min(1, dt * 26);
               if (Number.isFinite(s.targetX) && Number.isFinite(s.targetY)) {
                 s.x += (s.targetX - s.x) * blend;
                 s.y += (s.targetY - s.y) * blend;
