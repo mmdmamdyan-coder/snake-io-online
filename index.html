@@ -2753,7 +2753,17 @@
           remote.eyeStyle = snapshot.eyeStyle || remote.eyeStyle;
           remote.accessory = snapshot.accessory || remote.accessory;
           remote.trail = snapshot.trail || remote.trail;
-          remote.history = history;
+          remote.targetX = snapshot.x;
+          remote.targetY = snapshot.y;
+          remote.targetAngle = snapshot.angle || 0;
+          remote.targetHistory = history;
+          remote.targetScore = Math.max(10, Number(snapshot.score) || INITIAL_SCORE);
+          remote.targetBoosting = Boolean(snapshot.boosting);
+          if (!Number.isFinite(remote.x) || !Number.isFinite(remote.y)) {
+            remote.x = snapshot.x;
+            remote.y = snapshot.y;
+            remote.history = history.map((point) => ({ ...point }));
+          }
         }
 
         function handleMultiplayerMessage(event) {
@@ -2784,7 +2794,7 @@
               eyeStyle: s.eyeStyle,
               accessory: s.accessory,
               trail: s.trail,
-              history: s.history.slice(0, 180),
+              history: s.history.filter((_, index) => index % 2 === 0).slice(0, 90),
             },
           }));
         }
@@ -2804,7 +2814,7 @@
             multiplayerSocket.addEventListener('error', () => {
               console.warn('Multiplayer connection failed.');
             });
-            multiplayerTimer = setInterval(sendMultiplayerState, 100);
+            multiplayerTimer = setInterval(sendMultiplayerState, 50);
           } catch (error) {
             console.warn('Multiplayer could not start:', error);
           }
@@ -3170,7 +3180,30 @@
           // Update snakes
           for (let i = 0; i < snakes.length; i++) {
             const s = snakes[i];
-            if (s.isRemote) continue;
+            if (s.isRemote) {
+              const blend = Math.min(1, dt * 14);
+              if (Number.isFinite(s.targetX) && Number.isFinite(s.targetY)) {
+                s.x += (s.targetX - s.x) * blend;
+                s.y += (s.targetY - s.y) * blend;
+                s.angle = normalizeAngle(s.angle + normalizeAngle((s.targetAngle || 0) - s.angle) * blend);
+                s.score += ((s.targetScore || s.score) - s.score) * blend;
+                s.radius = scoreToRadius(s.score);
+                s.boosting = Boolean(s.targetBoosting);
+                if (Array.isArray(s.targetHistory) && s.targetHistory.length > 1) {
+                  if (!Array.isArray(s.history) || s.history.length !== s.targetHistory.length) {
+                    s.history = s.targetHistory.map((point) => ({ ...point }));
+                  } else {
+                    for (let k = 0; k < s.targetHistory.length; k++) {
+                      s.history[k].x += (s.targetHistory[k].x - s.history[k].x) * blend;
+                      s.history[k].y += (s.targetHistory[k].y - s.history[k].y) * blend;
+                    }
+                  }
+                  s.history[0].x = s.x;
+                  s.history[0].y = s.y;
+                }
+              }
+              continue;
+            }
             if (s.isBot) updateBotAI(s, dt);
 
             const diff = normalizeAngle(s.targetAngle - s.angle);
