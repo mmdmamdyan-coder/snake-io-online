@@ -2822,7 +2822,7 @@
             multiplayerSocket.addEventListener('error', () => {
               console.warn('Multiplayer connection failed.');
             });
-            multiplayerTimer = setInterval(sendMultiplayerState, 50);
+            multiplayerTimer = setInterval(sendMultiplayerState, 33);
           } catch (error) {
             console.warn('Multiplayer could not start:', error);
           }
@@ -3320,6 +3320,36 @@
 
           // Collisions
           const dead = new Map();
+
+          // Each client checks its own player against every remote player's
+          // latest interpolated position and body. The other client performs
+          // the reciprocal check for its own player.
+          if (playerSnake && !playerSnake.isRemote && playerSnake.protectedUntil <= now) {
+            for (const other of snakes) {
+              if (!other.isRemote || other.protectedUntil > now) continue;
+              const headDistance = playerSnake.radius + other.radius;
+              const hx = playerSnake.x - other.x;
+              const hy = playerSnake.y - other.y;
+              if (hx * hx + hy * hy <= headDistance * headDistance * 0.64) {
+                if (playerSnake.score <= other.score) {
+                  dead.set(playerSnake.id, { snake: playerSnake, killer: other, reason: 'snake' });
+                }
+                continue;
+              }
+              const hitDistance = (playerSnake.radius + other.radius) * 0.72;
+              const hitSq = hitDistance * hitDistance;
+              for (let k = 2; k < other.history.length; k += 2) {
+                const segment = other.history[k];
+                const dx = playerSnake.x - segment.x;
+                const dy = playerSnake.y - segment.y;
+                if (dx * dx + dy * dy <= hitSq) {
+                  dead.set(playerSnake.id, { snake: playerSnake, killer: other, reason: 'snake' });
+                  break;
+                }
+              }
+              if (dead.has(playerSnake.id)) break;
+            }
+          }
           for (let i = 0; i < snakes.length; i++) {
             const s = snakes[i];
             if (s.isRemote) continue;
