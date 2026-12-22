@@ -6,6 +6,7 @@ interface Env {
 }
 
 type PlayerSnapshot = {
+  clientId: string;
   name: string;
   x: number;
   y: number;
@@ -108,6 +109,7 @@ export class GameRoom extends DurableObject<Env> {
       y: num(point?.y, -6000, 6000),
     })) : [];
     const snapshot: PlayerSnapshot = {
+      clientId: state.clientId,
       name: state.name,
       x: num(p.x, -6000, 6000),
       y: num(p.y, -6000, 6000),
@@ -131,12 +133,30 @@ export class GameRoom extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket): Promise<void> {
     const state = ws.deserializeAttachment() as SocketState | null;
-    if (state) this.broadcast({ type: "left", playerId: state.playerId });
+    if (!state) return;
+    // Do not announce a client as gone if its replacement socket is already active.
+    const replacementActive = state.clientId && this.ctx.getWebSockets().some((socket) => {
+      if (socket === ws || socket.readyState !== WebSocket.OPEN) return false;
+      const other = socket.deserializeAttachment() as SocketState | null;
+      return other?.clientId === state.clientId;
+    });
+    if (!replacementActive) {
+      this.broadcast({ type: "left", playerId: state.playerId, clientId: state.clientId });
+    }
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
     const state = ws.deserializeAttachment() as SocketState | null;
-    if (state) this.broadcast({ type: "left", playerId: state.playerId });
+    if (state) {
+      const replacementActive = state.clientId && this.ctx.getWebSockets().some((socket) => {
+        if (socket === ws || socket.readyState !== WebSocket.OPEN) return false;
+        const other = socket.deserializeAttachment() as SocketState | null;
+        return other?.clientId === state.clientId;
+      });
+      if (!replacementActive) {
+        this.broadcast({ type: "left", playerId: state.playerId, clientId: state.clientId });
+      }
+    }
     try { ws.close(1011, "Connection error"); } catch {}
   }
 
