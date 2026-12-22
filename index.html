@@ -2848,6 +2848,8 @@
 
         function sendMultiplayerState() {
           if (!multiplayerSocket || multiplayerSocket.readyState !== WebSocket.OPEN || !playerSnake) return;
+          // Do not let stale snapshots queue up when the connection is congested.
+          if (multiplayerSocket.bufferedAmount > 64 * 1024) return;
           const s = playerSnake;
           multiplayerSocket.send(JSON.stringify({
             type: 'state',
@@ -2882,7 +2884,7 @@
             multiplayerSocket.addEventListener('error', () => {
               console.warn('Multiplayer connection failed.');
             });
-            multiplayerTimer = setInterval(sendMultiplayerState, 33);
+            multiplayerTimer = setInterval(sendMultiplayerState, 20);
           } catch (error) {
             console.warn('Multiplayer could not start:', error);
           }
