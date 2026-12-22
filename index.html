@@ -3882,65 +3882,49 @@
           const halfW = width / 2 / zoom + 90;
           const halfH = height / 2 / zoom + 90;
 
-          // Arena interior with procedural tactile grain texture
+          // === SIMPLE, ROBUST ARENA FLOOR ===
+          // Draw the visible ground directly in world coordinates before any
+          // circular clipping or texture pattern work. This keeps the playfield
+          // visible on desktop and mobile even if pattern generation fails.
           ctx.save();
+          ctx.fillStyle = theme.floor || '#182333';
+          ctx.fillRect(camX - halfW - 120, camY - halfH - 120, halfW * 2 + 240, halfH * 2 + 240);
+
+          // Low-contrast square grid, clipped to the actual circular arena.
           ctx.beginPath();
           ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
-          ctx.fillStyle = getArenaPattern(theme) || theme.floor;
-          ctx.fill();
           ctx.clip();
-
-          // Concentric architectural rings + radial compass ticks
-          ctx.strokeStyle = theme.ring;
-          ctx.lineWidth = 2;
-          for (let r = 450; r < ARENA_RADIUS; r += 450) {
-            ctx.beginPath();
-            ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          // Inner center emblem ring
-          ctx.strokeStyle = theme.grid;
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = theme.grid || 'rgba(148,163,184,0.10)';
+          ctx.lineWidth = 1;
+          const gridStep = 120;
+          const left = Math.floor((camX - halfW) / gridStep) * gridStep;
+          const right = camX + halfW;
+          const top = Math.floor((camY - halfH) / gridStep) * gridStep;
+          const bottom = camY + halfH;
           ctx.beginPath();
-          ctx.arc(0, 0, 140, 0, Math.PI * 2);
+          for (let x = left; x <= right; x += gridStep) {
+            ctx.moveTo(x, top);
+            ctx.lineTo(x, bottom);
+          }
+          for (let y = top; y <= bottom; y += gridStep) {
+            ctx.moveTo(left, y);
+            ctx.lineTo(right, y);
+          }
           ctx.stroke();
-          for (let deg = 0; deg < 360; deg += 30) {
-            const rad = (deg * Math.PI) / 180;
+
+          // Center rings and a clear arena boundary.
+          ctx.strokeStyle = theme.ring || 'rgba(148,163,184,0.16)';
+          ctx.lineWidth = 3;
+          for (let radius = 450; radius < ARENA_RADIUS; radius += 450) {
             ctx.beginPath();
-            ctx.moveTo(Math.cos(rad) * 124, Math.sin(rad) * 124);
-            ctx.lineTo(Math.cos(rad) * 156, Math.sin(rad) * 156);
+            ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.stroke();
           }
-
-          drawArenaGrid(theme, camX, camY, halfW, halfH);
-
-          // Subtle ambient drifting dust motes for depth & high-speed parallax feel
-          for (let i = 0; i < ambientMotes.length; i++) {
-            const m = ambientMotes[i];
-            if (Math.abs(m.x - camX) > halfW || Math.abs(m.y - camY) > halfH) continue;
-            const alpha = 0.08 + 0.07 * Math.sin(time * m.speed + m.phase);
-            ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(m.x + Math.sin(time * 0.4 + m.phase) * 14, m.y + Math.cos(time * 0.3 + m.phase) * 14, m.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Ambient soft edge vignette inside the arena
-          const rimGrad = ctx.createRadialGradient(0, 0, ARENA_RADIUS - 320, 0, 0, ARENA_RADIUS);
-          rimGrad.addColorStop(0, 'rgba(0,0,0,0)');
-          rimGrad.addColorStop(1, 'rgba(0,0,0,0.28)');
-          ctx.fillStyle = rimGrad;
-          ctx.fillRect(camX - halfW, camY - halfH, halfW * 2, halfH * 2);
-
-          if (Math.hypot(camX, camY) + Math.max(halfW, halfH) > ARENA_RADIUS - 260) {
-            const grad = ctx.createRadialGradient(0, 0, ARENA_RADIUS - 260, 0, 0, ARENA_RADIUS);
-            grad.addColorStop(0, 'rgba(244, 63, 94, 0)');
-            grad.addColorStop(1, 'rgba(244, 63, 94, 0.16)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(0, 0, ARENA_RADIUS, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          ctx.strokeStyle = theme.wall || '#64748b';
+          ctx.lineWidth = 12;
+          ctx.beginPath();
+          ctx.arc(0, 0, ARENA_RADIUS - 8, 0, Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
 
           // Textured hazard border wall (animated dashed caution band + double glow rim)
