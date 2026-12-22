@@ -2742,14 +2742,18 @@
           }
           remote.name = String(snapshot.name || 'بازیکن').slice(0, 18);
           remote.skin = skin;
-          remote.x = snapshot.x;
-          remote.y = snapshot.y;
-          remote.angle = snapshot.angle || 0;
-          remote.targetAngle = remote.angle;
-          remote.score = Math.max(10, Number(snapshot.score) || INITIAL_SCORE);
-          remote.maxScore = Math.max(remote.maxScore || 0, remote.score);
+          // Keep the currently rendered position; only update interpolation targets.
+          // Snap to the first server snapshot once, when this remote snake is created.
+          if (!remote._multiplayerInitialized) {
+            remote.x = snapshot.x;
+            remote.y = snapshot.y;
+            remote.angle = snapshot.angle || 0;
+            remote.score = Math.max(10, Number(snapshot.score) || INITIAL_SCORE);
+            remote.history = history.map((point) => ({ ...point }));
+            remote._multiplayerInitialized = true;
+          }
+          remote.maxScore = Math.max(remote.maxScore || 0, Number(snapshot.score) || INITIAL_SCORE);
           remote.radius = scoreToRadius(remote.score);
-          remote.boosting = Boolean(snapshot.boosting);
           remote.eyeStyle = snapshot.eyeStyle || remote.eyeStyle;
           remote.accessory = snapshot.accessory || remote.accessory;
           remote.trail = snapshot.trail || remote.trail;
