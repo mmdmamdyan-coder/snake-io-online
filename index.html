@@ -972,6 +972,79 @@
           grid-template-columns: repeat(3, 1fr);
         }
       }
+
+      /* Main lobby: separate customization corners and centered play action */
+      #lobbyOverlay:not(.hidden) { align-items: center; justify-content: center; }
+      #lobbyForm {
+        position: relative;
+        width: min(900px, calc(100vw - 40px));
+        max-width: 900px;
+        min-height: min(650px, calc(100dvh - 40px));
+        max-height: calc(100dvh - 40px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 92px 28px 28px;
+        overflow-y: auto;
+      }
+      #lobbyForm .hero-title { width: 100%; margin: 0 0 2px; }
+      #lobbyForm .preview-box, #lobbyForm .field { width: min(440px, 100%); }
+      #lobbyForm .tabs {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        right: 18px;
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        pointer-events: none;
+      }
+      #lobbyForm .tab-btn {
+        position: absolute;
+        top: 0;
+        min-width: 142px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border: 1px solid rgba(100,116,139,.55);
+        border-radius: 12px;
+        background: rgba(2,6,23,.82);
+        color: #e2e8f0;
+        font-size: 13px;
+        pointer-events: auto;
+      }
+      #lobbyForm .tab-btn[data-tab="skin"] { right: 0; }
+      #lobbyForm .tab-btn[data-tab="arena"] { left: 0; }
+      #lobbyForm .tab-btn[data-tab="style"] { left: 50%; transform: translateX(-50%); }
+      #lobbyForm .tab-btn.active { border-color: #34d399; background: rgba(16,185,129,.22); color: #6ee7b7; }
+      #lobbyForm .tab-panel { width: min(620px, 100%); min-height: 0; margin: 0; }
+      #lobbyForm .btn-primary { width: min(300px, 100%); min-height: 54px; margin: 4px auto 0; font-size: 17px; }
+      #lobbyForm .controls-hint { margin-top: 0; }
+      @media (max-width: 640px) {
+        #lobbyOverlay:not(.hidden) { padding: 8px; }
+        #lobbyForm {
+          width: calc(100vw - 16px);
+          min-height: calc(100dvh - 16px);
+          max-height: calc(100dvh - 16px);
+          padding: 76px 12px 14px;
+          gap: 8px;
+        }
+        #lobbyForm .tabs { top: 12px; left: 12px; right: 12px; }
+        #lobbyForm .tab-btn { min-width: 0; min-height: 40px; padding: 8px 10px; font-size: 11px; }
+        #lobbyForm .hero-title h1 { font-size: 1.8rem; }
+        #lobbyForm .hero-title p { display: block; font-size: 10px; }
+        #lobbyForm .preview-box { margin: 0; }
+        #lobbyForm .field { margin: 0; }
+        #lobbyForm .skin-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        #lobbyForm .btn-primary { min-height: 48px; }
+        #lobbyForm .controls-hint { display: none; }
+      }
+      @media (max-width: 380px) {
+        #lobbyForm .tab-btn { padding: 7px 6px; font-size: 10px; }
+      }
     </style>
   </head>
   <body>
