@@ -881,6 +881,20 @@
         }
       }
 
+      /* Hide the duplicate score/rank/kills strip. */
+      .hud-stats-wrap { display: none !important; }
+      @media (max-width: 900px) {
+        .leaderboard { top: 7px; right: 7px; width: 118px; max-height: 38vh; overflow: hidden; padding: 5px 6px; border-radius: 9px; }
+        .lb-head { padding-bottom: 3px; margin-bottom: 3px; font-size: 9px; }
+        .lb-head span:last-child { font-size: 8px; }
+        .lb-list { gap: 1px; } .lb-item { font-size: 8px; padding: 1px 2px; gap: 3px; }
+        .lb-rank { width: 12px; font-size: 8px; } .lb-dot { width: 5px; height: 5px; }
+        .lb-left { gap: 3px; } .lb-score { font-size: 8px; }
+      }
+      @media (max-width: 900px) and (orientation: landscape) {
+        .leaderboard { width: 112px; max-height: 54vh; }
+        .lb-item:nth-child(n+7) { display: none; }
+      }
       /* Compact mobile HUD; let the arena fill the screen. */
       @media (max-width: 900px) and (orientation: landscape) {
         .leaderboard { top: 8px; right: 8px; width: 154px; padding: 6px 8px; border-radius: 10px; }
@@ -3701,6 +3715,7 @@
           }
 
           if (playerSnake && viewState === 'PLAYING') {
+            if (!Number.isFinite(camX) || !Number.isFinite(camY) || Math.hypot(camX, camY) > ARENA_RADIUS * 1.15) { camX = playerSnake.x; camY = playerSnake.y; }
             camX += (playerSnake.x - camX) * Math.min(1, dt * 11);
             camY += (playerSnake.y - camY) * Math.min(1, dt * 11);
             const mobileView = window.matchMedia('(max-width: 900px)').matches;
@@ -3852,6 +3867,13 @@
           const height = canvas.height / dpr;
           const now = Date.now();
           const theme = getArenaTheme();
+
+          // Recover the camera if stale coordinates move the arena off-screen.
+          if (playerSnake && viewState === "PLAYING") {
+            if (!Number.isFinite(playerSnake.x) || !Number.isFinite(playerSnake.y)) { playerSnake.x = 0; playerSnake.y = 0; }
+            const cameraDistance = Math.hypot(camX, camY);
+            if (!Number.isFinite(cameraDistance) || cameraDistance > ARENA_RADIUS * 1.15) { camX = playerSnake.x; camY = playerSnake.y; }
+          }
 
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
