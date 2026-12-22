@@ -78,7 +78,7 @@ export class GameRoom extends DurableObject<Env> {
     const state = ws.deserializeAttachment() as SocketState | null;
     if (!state) return;
     const now = Date.now();
-    if (now - state.lastUpdate < 65) return;
+    if (now - state.lastUpdate < 28) return;
 
     const p = data.player;
     const num = (v: unknown, min: number, max: number) =>
