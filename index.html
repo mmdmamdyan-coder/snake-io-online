@@ -3105,6 +3105,33 @@
         function updateBotAI(bot, dt) {
           bot.botTimer -= dt;
           bot.boosting = false;
+
+          // Detect bots that keep circling or oscillating in a crowded area.
+          // Give them a short escape heading so they do not appear frozen.
+          bot._stuckCheckTimer = (bot._stuckCheckTimer || 0) + dt;
+          if (!Number.isFinite(bot._stuckCheckX) || !Number.isFinite(bot._stuckCheckY)) {
+            bot._stuckCheckX = bot.x;
+            bot._stuckCheckY = bot.y;
+          }
+          if (bot._stuckCheckTimer >= 1.1) {
+            const moved = Math.hypot(bot.x - bot._stuckCheckX, bot.y - bot._stuckCheckY);
+            bot._stuckCheckX = bot.x;
+            bot._stuckCheckY = bot.y;
+            bot._stuckCheckTimer = 0;
+            bot._stuckCount = moved < 58 ? (bot._stuckCount || 0) + 1 : 0;
+            if (bot._stuckCount >= 2) {
+              const turnSide = String(bot.id).split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 2 ? 1 : -1;
+              bot._escapeAngle = normalizeAngle(bot.angle + turnSide * (1.25 + Math.random() * 0.45));
+              bot._escapeUntil = Date.now() + 850;
+              bot._stuckCount = 0;
+              bot.botTimer = 0.35;
+            }
+          }
+          if (bot._escapeUntil > Date.now()) {
+            bot.targetAngle = bot._escapeAngle;
+            return;
+          }
+
           const distCenter = Math.hypot(bot.x, bot.y);
 
           if (distCenter > ARENA_RADIUS - 260) {
@@ -3140,7 +3167,15 @@
           }
 
           if (danger) {
-            bot.targetAngle = Math.atan2(avoidY, avoidX);
+            // If nearby bodies surround the bot from several directions,
+            // the repulsion vectors can cancel and produce a zero steering vector.
+            // In that case choose a consistent side-step instead of freezing.
+            if (avoidX * avoidX + avoidY * avoidY < 0.025) {
+              const side = String(bot.id).split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 2 ? 1 : -1;
+              bot.targetAngle = normalizeAngle(bot.angle + side * 1.15);
+            } else {
+              bot.targetAngle = Math.atan2(avoidY, avoidX);
+            }
             return;
           }
 
