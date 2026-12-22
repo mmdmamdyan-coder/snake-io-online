@@ -3478,7 +3478,7 @@
 
             if (canBoost) {
               // Much gentler mass drain so boosting feels exciting & tactical without shrinking too fast!
-              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 1.7);
+              s.score = Math.max(MIN_BOOST_SCORE - 0.5, s.score - dt * 7.5);
               s.boostDropTimer += dt;
               if (s.boostDropTimer >= 0.6 && s.history.length > 4) {
                 s.boostDropTimer = 0;
@@ -3735,7 +3735,7 @@
             camY += (playerSnake.y - camY) * Math.min(1, dt * 11);
             const mobileView = window.matchMedia('(max-width: 900px)').matches;
             const targetZoom = mobileView
-              ? Math.max(0.62, Math.min(0.96, 1.02 - Math.pow(playerSnake.score, 0.35) * 0.018))
+              ? Math.max(0.48, Math.min(0.72, 0.72 - Math.pow(playerSnake.score, 0.35) * 0.012))
               : Math.max(0.62, Math.min(1.04, 1.05 - Math.pow(playerSnake.score, 0.35) * 0.045));
             zoom += (targetZoom - zoom) * Math.min(1, dt * 3);
           } else {
@@ -4272,6 +4272,37 @@
             mCtx.lineTo(half, half + radius - 6);
             mCtx.stroke();
 
+            // Clip live world markers to the real circular arena.
+            mCtx.save();
+            mCtx.beginPath();
+            mCtx.arc(half, half, radius - 2, 0, Math.PI * 2);
+            mCtx.clip();
+
+            // Actual food positions, sampled to keep the minimap lightweight.
+            const foodStep = Math.max(1, Math.ceil(foods.length / 260));
+            for (let i = 0; i < foods.length; i += foodStep) {
+              const food = foods[i];
+              const fx = half + (food.x / ARENA_RADIUS) * (radius - 6);
+              const fy = half + (food.y / ARENA_RADIUS) * (radius - 6);
+              mCtx.beginPath();
+              mCtx.arc(fx, fy, food.d ? 1.8 : 1.25, 0, Math.PI * 2);
+              mCtx.fillStyle = food.c || '#a3e635';
+              mCtx.globalAlpha = 0.78;
+              mCtx.fill();
+            }
+            mCtx.globalAlpha = 1;
+
+            // Actual power-up positions.
+            for (let i = 0; i < powerUps.length; i++) {
+              const item = powerUps[i];
+              const px = half + (item.x / ARENA_RADIUS) * (radius - 6);
+              const py = half + (item.y / ARENA_RADIUS) * (radius - 6);
+              mCtx.beginPath();
+              mCtx.arc(px, py, 3.2, 0, Math.PI * 2);
+              mCtx.fillStyle = item.type === 'magnet' ? '#38bdf8' : '#fbbf24';
+              mCtx.fill();
+            }
+
             for (let i = 0; i < snakes.length; i++) {
               const s = snakes[i];
               const isMe = s === playerSnake;
@@ -4287,6 +4318,7 @@
                 mCtx.stroke();
               }
             }
+            mCtx.restore();
             mCtx.restore();
           }
         }
