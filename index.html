@@ -2769,6 +2769,10 @@
         function handleMultiplayerMessage(event) {
           let data;
           try { data = JSON.parse(event.data); } catch { return; }
+          if (data.type === 'request_state') {
+            sendMultiplayerState();
+            return;
+          }
           if (data.type === 'roster' && Array.isArray(data.players)) {
             for (const item of data.players) applyRemotePlayer(item.playerId, item.snapshot);
           } else if (data.type === 'state') {
