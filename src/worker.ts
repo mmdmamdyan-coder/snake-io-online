@@ -21,6 +21,7 @@ type PlayerSnapshot = {
 
 type SocketState = {
   playerId: string;
+  clientId: string;
   name: string;
   snapshot: PlayerSnapshot | null;
   lastUpdate: number;
@@ -49,14 +50,28 @@ export class GameRoom extends DurableObject<Env> {
 
     const url = new URL(request.url);
     const name = (url.searchParams.get("name") || "بازیکن").replace(/[<>]/g, "").slice(0, 18);
+    const clientId = (url.searchParams.get("clientId") || "").slice(0, 64);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const playerId = crypto.randomUUID();
-    const state: SocketState = { playerId, name, snapshot: null, lastUpdate: 0 };
+    const state: SocketState = { playerId, clientId, name, snapshot: null, lastUpdate: 0 };
+
+    // A browser has one live game session per room. Close an older tab/session
+    // using the same persistent client ID before registering the new socket.
+    if (clientId) {
+      for (const socket of this.ctx.getWebSockets()) {
+        const current = socket.deserializeAttachment() as SocketState | null;
+        if (current?.clientId === clientId) {
+          try { socket.close(4001, "Replaced by a newer session"); } catch {}
+        }
+      }
+    }
 
     const players = this.ctx.getWebSockets().map((socket) => {
       const current = socket.deserializeAttachment() as SocketState | null;
-      return current?.snapshot ? { playerId: current.playerId, snapshot: current.snapshot } : null;
+      return current?.snapshot && current.clientId !== clientId
+        ? { playerId: current.playerId, snapshot: current.snapshot }
+        : null;
     }).filter(Boolean);
 
     this.ctx.acceptWebSocket(server);
