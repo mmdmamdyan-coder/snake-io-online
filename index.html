@@ -1073,6 +1073,9 @@
       #lobbyForm.lobby-menu-ready > .btn-primary { width:min(260px,80%); min-height:58px; font-size:18px; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-menu-actions { display:none; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-back-btn { display:block; }
+      /* In customization screens, hide the old tab strip and the start button. */
+      #lobbyForm:not(.lobby-menu-ready) .tabs { display:none !important; }
+      #lobbyForm:not(.lobby-menu-ready) > .btn-primary { display:none !important; }
       @media (max-width:900px) {
         #lobbyForm.lobby-menu-ready { width:min(94vw,700px); min-height:min(390px,calc(100dvh - 36px)); padding:68px 18px 22px; }
         #lobbyForm .lobby-menu-actions { top:14px; left:14px; right:14px; }
@@ -2811,13 +2814,22 @@
         const lobbyBackBtn = document.getElementById('lobbyBackBtn');
         document.getElementById('customSkinBtn').addEventListener('click', () => {
           lobbyForm.classList.remove('lobby-menu-ready');
-          document.querySelector('.tab-btn[data-tab="skin"]').click();
+          document.getElementById('tabSkin').classList.remove('hidden');
+          document.getElementById('tabStyle').classList.remove('hidden');
+          document.getElementById('tabArena').classList.add('hidden');
         });
         document.getElementById('customArenaBtn').addEventListener('click', () => {
           lobbyForm.classList.remove('lobby-menu-ready');
-          document.querySelector('.tab-btn[data-tab="arena"]').click();
+          document.getElementById('tabSkin').classList.add('hidden');
+          document.getElementById('tabStyle').classList.add('hidden');
+          document.getElementById('tabArena').classList.remove('hidden');
         });
-        lobbyBackBtn.addEventListener('click', () => lobbyForm.classList.add('lobby-menu-ready'));
+        lobbyBackBtn.addEventListener('click', () => {
+          document.getElementById('tabSkin').classList.add('hidden');
+          document.getElementById('tabStyle').classList.add('hidden');
+          document.getElementById('tabArena').classList.add('hidden');
+          lobbyForm.classList.add('lobby-menu-ready');
+        });
 
         // Tabs wiring
         document.querySelectorAll('.tab-btn').forEach((btn) => {
