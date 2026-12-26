@@ -1073,6 +1073,32 @@
       #lobbyForm.lobby-menu-ready > .btn-primary { width:min(260px,80%); min-height:58px; font-size:18px; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-menu-actions { display:none; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-back-btn { display:block; }
+      #lobbyForm .offline-leaderboard { display:none; }
+      #lobbyForm.offline-ranks-screen { width:min(620px,94vw); min-height:min(560px,calc(100dvh - 36px)); max-height:calc(100dvh - 36px); padding:64px 24px 22px; overflow:hidden; justify-content:flex-start; }
+      #lobbyForm.offline-ranks-screen .offline-leaderboard { display:flex; flex-direction:column; width:100%; min-height:0; flex:1; border:1px solid rgba(148,163,184,.2); border-radius:14px; background:rgba(2,6,23,.48); padding:14px; gap:9px; }
+      #lobbyForm.offline-ranks-screen .hero-title,#lobbyForm.offline-ranks-screen .preview-box,#lobbyForm.offline-ranks-screen .field,#lobbyForm.offline-ranks-screen .tabs,#lobbyForm.offline-ranks-screen .tab-panel,#lobbyForm.offline-ranks-screen .controls-hint,#lobbyForm.offline-ranks-screen > .btn-primary { display:none !important; }
+      #lobbyForm.offline-ranks-screen .lobby-menu-actions { display:none; }
+      #lobbyForm.offline-ranks-screen .lobby-back-btn { display:block; align-self:flex-end; margin:0 0 8px; }
+      .offline-leaderboard-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .offline-leaderboard-head strong { display:block; color:#f8fafc; font-size:17px; }
+      .offline-leaderboard-head small { display:block; color:#94a3b8; font-size:11px; margin-top:4px; }
+      .offline-leaderboard-head > span { color:#6ee7b7; border:1px solid rgba(110,231,183,.28); background:rgba(16,185,129,.1); border-radius:20px; padding:5px 10px; font-size:11px; }
+      .offline-rank-columns,.offline-rank-row { display:grid; grid-template-columns:54px minmax(0,1fr) 110px; align-items:center; gap:8px; }
+      .offline-rank-columns { color:#94a3b8; font-size:11px; padding:8px 10px; border-bottom:1px solid rgba(148,163,184,.15); }
+      .offline-rank-rows { min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; padding-right:2px; }
+      .offline-rank-row { min-height:34px; padding:5px 10px; border-radius:8px; background:rgba(15,23,42,.62); color:#e2e8f0; font-size:12px; }
+      .offline-rank-row:nth-child(1) { background:rgba(234,179,8,.13); }
+      .offline-rank-row:nth-child(2) { background:rgba(148,163,184,.12); }
+      .offline-rank-row:nth-child(3) { background:rgba(180,83,9,.13); }
+      .offline-rank-row .rank-number { color:#94a3b8; font-weight:800; }
+      .offline-rank-row .rank-score { text-align:left; direction:ltr; font-variant-numeric:tabular-nums; font-weight:800; }
+      .offline-rank-empty { color:#94a3b8; text-align:center; padding:28px 10px; font-size:12px; }
+      @media(max-width:640px) {
+        #lobbyForm.offline-ranks-screen { padding:58px 12px 12px; }
+        #lobbyForm .lobby-menu-actions { gap:6px; }
+        #lobbyForm .lobby-menu-btn { padding:8px 7px; font-size:10px; }
+        .offline-rank-columns,.offline-rank-row { grid-template-columns:40px minmax(0,1fr) 90px; }
+      }
       .arena-preview-card {
         width:100%; margin:0 0 14px; padding:10px;
         border:1px solid rgba(71,85,105,.55); border-radius:13px;
@@ -1196,9 +1222,15 @@
       <form id="lobbyForm" class="card lobby-menu-ready">
         <div class="lobby-menu-actions">
           <button type="button" class="lobby-menu-btn" id="customArenaBtn">کاستوم زمین</button>
+          <button type="button" class="lobby-menu-btn" id="offlineRanksBtn">🏆 رتبه‌بندی</button>
           <button type="button" class="lobby-menu-btn" id="customSkinBtn">کاستوم مار</button>
         </div>
         <button type="button" class="lobby-back-btn" id="lobbyBackBtn">بازگشت به منو</button>
+        <section id="offlineLeaderboard" class="offline-leaderboard hidden" aria-label="جدول رکوردهای آفلاین">
+          <div class="offline-leaderboard-head"><div><strong>🏆 برترین رکوردها</strong><small>۳۰ رکورد برتر این دستگاه</small></div><span>آفلاین</span></div>
+          <div class="offline-rank-columns"><span>رتبه</span><span>بازیکن</span><span>بهترین امتیاز</span></div>
+          <div id="offlineRankRows" class="offline-rank-rows"></div>
+        </section>
         <div id="customPreviewSide" class="custom-preview-side">
           <div class="custom-preview-heading">پیش‌نمایش</div>
         </div>
@@ -1425,6 +1457,7 @@
         const STORAGE_SOUND = 'snakeio_single_sound';
         const STORAGE_MUSIC = 'snakeio_single_music';
         const STORAGE_CONFIG = 'snakeio_single_custom_v2';
+        const STORAGE_RECORDS = 'snakeio_offline_records_v1';
 
         const SNAKE_SKINS = [
           { id: 'emerald', name: 'زمردی', colors: ['#10b981', '#059669', '#34d399'], headColor: '#10b981', accentColor: '#a7f3d0', eyeColor: '#ffffff', pattern: 'scales' },
@@ -2991,6 +3024,11 @@
           }
         }
 
+        document.getElementById('offlineRanksBtn').addEventListener('click', () => {
+          renderOfflineLeaderboard();
+          lobbyForm.classList.remove('lobby-menu-ready', 'lobby-custom-screen', 'lobby-arena-custom');
+          lobbyForm.classList.add('offline-ranks-screen');
+        });
         document.getElementById('customSkinBtn').addEventListener('click', () => openCustomizationScreen('skin'));
         document.getElementById('customArenaBtn').addEventListener('click', () => openCustomizationScreen('arena'));
         lobbyBackBtn.addEventListener('click', () => {
@@ -3000,7 +3038,7 @@
           document.querySelectorAll('.tab-btn').forEach((b) => { b.hidden = false; b.classList.remove('active'); });
           if (previewBox.parentElement === customPreviewSide) previewHome.after(previewBox);
           if (arenaPreviewCard.parentElement === customPreviewSide) document.getElementById('tabArena').prepend(arenaPreviewCard);
-          lobbyForm.classList.remove('lobby-arena-custom', 'lobby-custom-screen');
+          lobbyForm.classList.remove('lobby-arena-custom', 'lobby-custom-screen', 'offline-ranks-screen');
           lobbyForm.classList.add('lobby-menu-ready');
         });
 
@@ -3041,6 +3079,57 @@
           hudMusicBtn.style.opacity = sound.musicEnabled ? '1' : '0.6';
           lobbySoundBtn.style.opacity = sound.enabled ? '1' : '0.6';
           hudSoundBtn.style.opacity = sound.enabled ? '1' : '0.6';
+        }
+
+        function loadOfflineRecords() {
+          try {
+            const value = JSON.parse(localStorage.getItem(STORAGE_RECORDS) || '[]');
+            return Array.isArray(value) ? value.filter((r) => r && typeof r.name === 'string' && Number.isFinite(Number(r.score)) && Number(r.score) > 0) : [];
+          } catch { return []; }
+        }
+
+        function saveOfflineRecord(name, score) {
+          const cleanName = String(name || 'بازیکن').trim().slice(0, 18) || 'بازیکن';
+          const records = loadOfflineRecords();
+          const existing = records.find((r) => String(r.name).toLocaleLowerCase() === cleanName.toLocaleLowerCase());
+          if (existing) {
+            existing.score = Math.max(Number(existing.score) || 0, Math.floor(score));
+            existing.updatedAt = Date.now();
+          } else records.push({ name: cleanName, score: Math.floor(score), updatedAt: Date.now() });
+          records.sort((a, b) => Number(b.score) - Number(a.score) || Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+          try { localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records.slice(0, 30))); }
+          catch (error) { console.warn('Could not save offline leaderboard.', error); }
+        }
+
+        function renderOfflineLeaderboard() {
+          const rows = document.getElementById('offlineRankRows');
+          if (!rows) return;
+          rows.replaceChildren();
+          const records = loadOfflineRecords().sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 30);
+          if (!records.length) {
+            const empty = document.createElement('div');
+            empty.className = 'offline-rank-empty';
+            empty.textContent = 'هنوز رکوردی ثبت نشده؛ یک دست بازی کن تا اولین رکوردت اینجا نمایش داده شود.';
+            rows.appendChild(empty);
+            return;
+          }
+          records.forEach((record, index) => {
+            const row = document.createElement('div');
+            row.className = 'offline-rank-row';
+            const rank = document.createElement('span');
+            rank.className = 'rank-number';
+            rank.textContent = '#' + (index + 1);
+            const name = document.createElement('span');
+            name.textContent = record.name;
+            name.style.overflow = 'hidden';
+            name.style.textOverflow = 'ellipsis';
+            name.style.whiteSpace = 'nowrap';
+            const score = document.createElement('span');
+            score.className = 'rank-score';
+            score.textContent = Math.floor(Number(record.score)).toLocaleString('en-US');
+            row.append(rank, name, score);
+            rows.appendChild(row);
+          });
         }
 
         function syncBestLabel() {
@@ -3513,6 +3602,7 @@
           bestScore = Math.max(bestScore, maxScore, finalScore);
           const isNewBest = bestScore > prevBest;
           if (isNewBest) localStorage.setItem(STORAGE_BEST, String(bestScore));
+          saveOfflineRecord(playerName, Math.max(maxScore, finalScore));
 
           goReason.textContent = reason === 'wall'
             ? 'با دیوار محدوده برخورد کردید'
