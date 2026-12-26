@@ -1084,10 +1084,40 @@
       #lobbyForm.lobby-arena-custom .field { display:none !important; }
       /* Clean, compact customization layout */
       #lobbyForm.lobby-custom-screen {
-        width:min(760px,94vw); min-height:0; max-height:calc(100dvh - 32px);
-        padding:64px 22px 20px; gap:10px; justify-content:flex-start;
-        align-items:stretch; overflow-y:auto; overscroll-behavior:contain;
+        display:grid; grid-template-columns:minmax(210px, .82fr) minmax(0, 1.5fr);
+        grid-template-rows:auto 1fr; column-gap:16px; row-gap:10px;
+        width:min(900px,96vw); min-height:0; max-height:calc(100dvh - 32px);
+        padding:64px 22px 20px; justify-content:stretch;
+        align-items:start; overflow-y:auto; overscroll-behavior:contain;
       }
+      #lobbyForm.lobby-custom-screen .custom-preview-side {
+        grid-column:1; grid-row:1 / span 2; min-width:0; align-self:stretch;
+        display:flex; flex-direction:column; gap:10px; padding:12px;
+        border:1px solid rgba(71,85,105,.48); border-radius:14px;
+        background:rgba(2,6,23,.42); min-height:250px;
+      }
+      #lobbyForm.lobby-custom-screen .custom-preview-heading {
+        color:#cbd5e1; font-size:12px; font-weight:800; text-align:center;
+      }
+      #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box,
+      #lobbyForm.lobby-custom-screen .custom-preview-side .arena-preview-card {
+        display:flex !important; flex-direction:column; width:100%; margin:0;
+        padding:8px; gap:8px; border:0; background:transparent;
+      }
+      #lobbyForm.lobby-custom-screen .custom-preview-side .preview-meta {
+        width:100%; text-align:center; align-items:center;
+      }
+      #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
+        width:100%; max-width:100%; height:auto; aspect-ratio:480 / 124;
+      }
+      #lobbyForm.lobby-custom-screen .custom-preview-side #arenaPreviewCanvas {
+        width:100%; height:auto; aspect-ratio:600 / 220;
+      }
+      #lobbyForm.lobby-custom-screen #previewHome { display:none; }
+      #lobbyForm.lobby-custom-screen .tabs,
+      #lobbyForm.lobby-custom-screen .tab-panel { grid-column:2; width:100%; }
+      #lobbyForm.lobby-custom-screen .tabs { grid-row:1; }
+      #lobbyForm.lobby-custom-screen .tab-panel { grid-row:2; }
       #lobbyForm.lobby-custom-screen .hero-title,
       #lobbyForm.lobby-custom-screen .preview-box,
       #lobbyForm.lobby-custom-screen .field,
@@ -1117,7 +1147,15 @@
       #lobbyForm.lobby-custom-screen .choice-btn { min-height:38px; padding:8px 6px; }
       #lobbyForm.lobby-custom-screen > .btn-primary { display:none !important; }
       @media (max-width:640px) {
-        #lobbyForm.lobby-custom-screen { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); padding:60px 12px 14px; }
+        #lobbyForm.lobby-custom-screen {
+          display:flex; flex-direction:column; width:calc(100vw - 16px);
+          max-height:calc(100dvh - 16px); padding:60px 12px 14px; gap:9px;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side {
+          width:100%; min-height:0; padding:8px; gap:4px;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { max-height:86px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side #arenaPreviewCanvas { max-height:120px; }
         #lobbyForm.lobby-custom-screen .tab-btn { min-height:38px; font-size:11px; }
         #lobbyForm.lobby-custom-screen .tab-panel { padding:9px; }
         #lobbyForm.lobby-custom-screen .skin-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -1160,6 +1198,10 @@
           <button type="button" class="lobby-menu-btn" id="customSkinBtn">کاستوم مار</button>
         </div>
         <button type="button" class="lobby-back-btn" id="lobbyBackBtn">بازگشت به منو</button>
+        <div id="customPreviewSide" class="custom-preview-side">
+          <div class="custom-preview-heading">پیش‌نمایش</div>
+        </div>
+        <div id="previewHome"></div>
         <div class="hero-title">
           <h1>Snake<span>.io</span></h1>
           <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
@@ -2923,30 +2965,42 @@
 
         // Main lobby menu: top-left arena, top-right snake, centered start.
         const lobbyBackBtn = document.getElementById('lobbyBackBtn');
-        document.getElementById('customSkinBtn').addEventListener('click', () => {
+        const customPreviewSide = document.getElementById('customPreviewSide');
+        const previewBox = document.querySelector('#lobbyForm .preview-box');
+        const arenaPreviewCard = document.querySelector('#tabArena .arena-preview-card');
+        const previewHome = document.getElementById('previewHome');
+
+        function openCustomizationScreen(mode) {
           lobbyForm.classList.remove('lobby-menu-ready', 'lobby-arena-custom');
           lobbyForm.classList.add('lobby-custom-screen');
-          document.getElementById('tabSkin').classList.remove('hidden');
-          document.getElementById('tabStyle').classList.add('hidden');
-          document.getElementById('tabArena').classList.add('hidden');
-          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'skin'));
-        });
-        document.getElementById('customArenaBtn').addEventListener('click', () => {
-          lobbyForm.classList.remove('lobby-menu-ready');
-          lobbyForm.classList.add('lobby-custom-screen', 'lobby-arena-custom');
-          document.getElementById('tabSkin').classList.add('hidden');
-          document.getElementById('tabStyle').classList.add('hidden');
-          document.getElementById('tabArena').classList.remove('hidden');
-          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'arena'));
-          drawArenaPreview();
-        });
+          document.getElementById('tabSkin').classList.toggle('hidden', mode !== 'skin');
+          document.getElementById('tabStyle').classList.toggle('hidden', mode !== 'skin');
+          document.getElementById('tabArena').classList.toggle('hidden', mode !== 'arena');
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.hidden = mode === 'arena' ? true : b.dataset.tab === 'arena';
+            b.classList.toggle('active', mode === 'skin' && b.dataset.tab === 'skin');
+          });
+          if (mode === 'skin') {
+            customPreviewSide.appendChild(previewBox);
+            lobbyForm.classList.remove('lobby-arena-custom');
+          } else {
+            lobbyForm.classList.add('lobby-arena-custom');
+            customPreviewSide.appendChild(arenaPreviewCard);
+            drawArenaPreview();
+          }
+        }
+
+        document.getElementById('customSkinBtn').addEventListener('click', () => openCustomizationScreen('skin'));
+        document.getElementById('customArenaBtn').addEventListener('click', () => openCustomizationScreen('arena'));
         lobbyBackBtn.addEventListener('click', () => {
           document.getElementById('tabSkin').classList.add('hidden');
           document.getElementById('tabStyle').classList.add('hidden');
           document.getElementById('tabArena').classList.add('hidden');
+          document.querySelectorAll('.tab-btn').forEach((b) => { b.hidden = false; b.classList.remove('active'); });
+          if (previewBox.parentElement === customPreviewSide) previewHome.after(previewBox);
+          if (arenaPreviewCard.parentElement === customPreviewSide) document.getElementById('tabArena').prepend(arenaPreviewCard);
           lobbyForm.classList.remove('lobby-arena-custom', 'lobby-custom-screen');
           lobbyForm.classList.add('lobby-menu-ready');
-          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         });
 
         // Tabs wiring
