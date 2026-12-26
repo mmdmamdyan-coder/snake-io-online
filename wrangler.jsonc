@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/ws*"]
+    "run_worker_first": ["/ws*", "/api/*"]
   },
   "durable_objects": {
     "bindings": [
