@@ -1463,6 +1463,8 @@
         const STORAGE_PLAYER_ID = 'snakeio_global_player_id';
         const GLOBAL_LEADERBOARD_URL = '/api/leaderboard';
         let globalLeaderboard = [];
+        let globalPlayerRank = null;
+        let globalPlayerRecord = null;
         function getGlobalPlayerId() {
           let id = localStorage.getItem(STORAGE_PLAYER_ID);
           if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2)); localStorage.setItem(STORAGE_PLAYER_ID, id); }
@@ -1470,11 +1472,13 @@
         }
         async function refreshGlobalLeaderboard() {
           try {
-            const response = await fetch(GLOBAL_LEADERBOARD_URL, { cache: 'no-store' });
+            const response = await fetch(GLOBAL_LEADERBOARD_URL + '?playerId=' + encodeURIComponent(getGlobalPlayerId()), { cache: 'no-store' });
             if (!response.ok) throw new Error('Leaderboard request failed');
             const data = await response.json();
             if (!Array.isArray(data.records)) throw new Error('Invalid leaderboard data');
             globalLeaderboard = data.records;
+            globalPlayerRank = Number.isInteger(data.playerRank) ? data.playerRank : null;
+            globalPlayerRecord = data.playerRecord || null;
             return true;
           } catch (error) { console.warn('Global leaderboard is temporarily unavailable.', error); return false; }
         }
@@ -1487,6 +1491,8 @@
             if (!response.ok) throw new Error('Record submission failed');
             const data = await response.json();
             if (Array.isArray(data.records)) globalLeaderboard = data.records;
+            globalPlayerRank = Number.isInteger(data.playerRank) ? data.playerRank : null;
+            globalPlayerRecord = data.playerRecord || null;
             return true;
           } catch (error) { console.warn('Could not submit global score. It will remain local only.', error); return false; }
         }
@@ -3144,6 +3150,30 @@
           await refreshGlobalLeaderboard();
           rows.replaceChildren();
           const records = globalLeaderboard;
+          if (globalPlayerRecord && globalPlayerRank) {
+            const mine = document.createElement('div');
+            mine.className = 'offline-rank-row';
+            mine.style.border = '1px solid var(--accent)';
+            mine.style.background = 'rgba(16,185,129,.12)';
+            const mineRank = document.createElement('span');
+            mineRank.className = 'rank-number';
+            mineRank.textContent = 'رتبه شما: #' + globalPlayerRank;
+            const mineName = document.createElement('span');
+            mineName.textContent = globalPlayerRecord.name;
+            mineName.style.overflow = 'hidden';
+            mineName.style.textOverflow = 'ellipsis';
+            mineName.style.whiteSpace = 'nowrap';
+            const mineScore = document.createElement('span');
+            mineScore.className = 'rank-score';
+            mineScore.textContent = Math.floor(Number(globalPlayerRecord.score)).toLocaleString('en-US');
+            mine.append(mineRank, mineName, mineScore);
+            rows.appendChild(mine);
+          } else {
+            const mine = document.createElement('div');
+            mine.className = 'offline-rank-empty';
+            mine.textContent = 'رتبه شما هنوز ثبت نشده؛ پس از پایان یک دست بازی، رکوردتان اینجا نمایش داده می‌شود.';
+            rows.appendChild(mine);
+          }
           if (!records.length) {
             const empty = document.createElement('div');
             empty.className = 'offline-rank-empty';
