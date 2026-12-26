@@ -1082,9 +1082,46 @@
       #arenaPreviewCanvas { display:block; width:100%; height:auto; aspect-ratio:600 / 220; border-radius:9px; }
       #lobbyForm.lobby-arena-custom .preview-box,
       #lobbyForm.lobby-arena-custom .field { display:none !important; }
-      /* In customization screens, hide the old tab strip and the start button. */
-      #lobbyForm:not(.lobby-menu-ready) .tabs { display:none !important; }
-      #lobbyForm:not(.lobby-menu-ready) > .btn-primary { display:none !important; }
+      /* Clean, compact customization layout */
+      #lobbyForm.lobby-custom-screen {
+        width:min(760px,94vw); min-height:0; max-height:calc(100dvh - 32px);
+        padding:64px 22px 20px; gap:10px; justify-content:flex-start;
+        align-items:stretch; overflow-y:auto; overscroll-behavior:contain;
+      }
+      #lobbyForm.lobby-custom-screen .hero-title,
+      #lobbyForm.lobby-custom-screen .preview-box,
+      #lobbyForm.lobby-custom-screen .field,
+      #lobbyForm.lobby-custom-screen .controls-hint { display:none !important; }
+      #lobbyForm.lobby-custom-screen .lobby-back-btn {
+        position:absolute; top:14px; right:18px; margin:0; z-index:4;
+      }
+      #lobbyForm.lobby-custom-screen .tabs {
+        position:static; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:7px; width:100%; padding:0; margin:0 0 4px;
+        border:0; background:transparent; pointer-events:auto;
+      }
+      #lobbyForm.lobby-custom-screen .tab-btn {
+        position:static; transform:none; min-width:0; min-height:40px;
+        padding:9px 8px; font-size:12px; border-radius:10px;
+      }
+      #lobbyForm.lobby-custom-screen .tab-panel {
+        width:100%; min-height:0; margin:0; padding:12px;
+        border:1px solid rgba(71,85,105,.4); border-radius:13px;
+        background:rgba(2,6,23,.28);
+      }
+      #lobbyForm.lobby-custom-screen .skin-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+      #lobbyForm.lobby-custom-screen .skin-btn { min-height:54px; }
+      #lobbyForm.lobby-custom-screen .custom-colors-row { margin-top:10px; }
+      #lobbyForm.lobby-custom-screen .opt-row { margin-bottom:12px; }
+      #lobbyForm.lobby-custom-screen .opt-grid { gap:7px; }
+      #lobbyForm.lobby-custom-screen .choice-btn { min-height:38px; padding:8px 6px; }
+      #lobbyForm.lobby-custom-screen > .btn-primary { display:none !important; }
+      @media (max-width:640px) {
+        #lobbyForm.lobby-custom-screen { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); padding:60px 12px 14px; }
+        #lobbyForm.lobby-custom-screen .tab-btn { min-height:38px; font-size:11px; }
+        #lobbyForm.lobby-custom-screen .tab-panel { padding:9px; }
+        #lobbyForm.lobby-custom-screen .skin-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      }
       @media (max-width:900px) {
         #lobbyForm.lobby-menu-ready { width:min(94vw,700px); min-height:min(390px,calc(100dvh - 36px)); padding:68px 18px 22px; }
         #lobbyForm .lobby-menu-actions { top:14px; left:14px; right:14px; }
@@ -2887,25 +2924,29 @@
         // Main lobby menu: top-left arena, top-right snake, centered start.
         const lobbyBackBtn = document.getElementById('lobbyBackBtn');
         document.getElementById('customSkinBtn').addEventListener('click', () => {
-          lobbyForm.classList.remove('lobby-menu-ready');
+          lobbyForm.classList.remove('lobby-menu-ready', 'lobby-arena-custom');
+          lobbyForm.classList.add('lobby-custom-screen');
           document.getElementById('tabSkin').classList.remove('hidden');
-          document.getElementById('tabStyle').classList.remove('hidden');
+          document.getElementById('tabStyle').classList.add('hidden');
           document.getElementById('tabArena').classList.add('hidden');
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'skin'));
         });
         document.getElementById('customArenaBtn').addEventListener('click', () => {
           lobbyForm.classList.remove('lobby-menu-ready');
-          lobbyForm.classList.add('lobby-arena-custom');
+          lobbyForm.classList.add('lobby-custom-screen', 'lobby-arena-custom');
           document.getElementById('tabSkin').classList.add('hidden');
           document.getElementById('tabStyle').classList.add('hidden');
           document.getElementById('tabArena').classList.remove('hidden');
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'arena'));
           drawArenaPreview();
         });
         lobbyBackBtn.addEventListener('click', () => {
           document.getElementById('tabSkin').classList.add('hidden');
           document.getElementById('tabStyle').classList.add('hidden');
           document.getElementById('tabArena').classList.add('hidden');
-          lobbyForm.classList.remove('lobby-arena-custom');
+          lobbyForm.classList.remove('lobby-arena-custom', 'lobby-custom-screen');
           lobbyForm.classList.add('lobby-menu-ready');
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         });
 
         // Tabs wiring
