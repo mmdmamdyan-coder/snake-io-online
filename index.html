@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>مارپیچ — بازی مار</title>
     <meta name="description" content="بازی مارپیچ در یک فایل HTML مستقل با کاستوم‌سازی پیشرفته مار و میدان، افکت‌های صوتی سرعت، نقشه کوچک، جدول برترین‌ها و کنترل روان موبایل و دسکتاپ." />
     <meta property="og:title" content="مارپیچ — بازی مار" />
@@ -1201,6 +1201,108 @@
         #lobbyForm .lobby-menu-actions { top:14px; left:14px; right:14px; }
         #lobbyForm .lobby-menu-btn { padding:9px 11px; font-size:12px; }
         #lobbyForm.lobby-menu-ready > .btn-primary { width:min(230px,76%); }
+      }
+      /* Phone layouts work in either orientation. Menus can scroll independently. */
+      html, body { touch-action: auto; }
+      #gameCanvas, #touchControls, .joy-base, .boost-btn { touch-action: none; }
+      #rotateOverlay { display: none !important; }
+      #hud:not(.hidden) .hud-stats-wrap { display: flex !important; }
+      @media (max-width: 700px), (pointer: coarse) and (max-width: 1100px) {
+        .overlay {
+          padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+            max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        }
+        .top-bar {
+          padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+        }
+        #lobbyOverlay:not(.hidden) {
+          align-items: flex-start; justify-content: center;
+        }
+        #lobbyForm, #lobbyForm.lobby-menu-ready, #lobbyForm.lobby-custom-screen {
+          width: 100%; max-width: 640px; min-height: 0;
+          max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+          touch-action: pan-y; margin: auto;
+        }
+        #lobbyForm.lobby-menu-ready { padding: 66px 14px 20px; gap: 12px; }
+        #lobbyForm .lobby-menu-actions { top: 10px; left: 10px; right: 10px; gap: 6px; }
+        #lobbyForm .lobby-menu-btn { min-height: 42px; padding: 8px 10px; font-size: 12px; }
+        #lobbyForm .game-logo-image { width: min(230px, 70vw); }
+        #lobbyForm.lobby-custom-screen {
+          display: flex; flex-direction: column; align-items: stretch;
+          padding: 58px 10px 12px; gap: 10px;
+        }
+        #lobbyForm.lobby-custom-screen .lobby-back-btn { top: 8px; right: 10px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side {
+          width: 100%; min-height: 0; padding: 5px 8px; align-self: auto;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box {
+          flex-direction: row; justify-content: center; align-items: center; gap: 12px; padding: 0;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-meta { width: auto; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
+          width: auto; height: 100px; max-height: 100px; max-width: 45px;
+        }
+        #lobbyForm.lobby-custom-screen .tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+        #lobbyForm.lobby-custom-screen .tab-btn { min-height: 44px; padding: 6px 3px; font-size: 11px; }
+        #lobbyForm.lobby-custom-screen .tab-panel { padding: 8px; }
+        #lobbyForm.lobby-custom-screen .skin-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+        #lobbyForm.lobby-custom-screen .choice-btn { min-height: 44px; font-size: 12px; }
+        #lobbyForm.lobby-custom-screen .opt-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+        .card { max-height: 100%; overflow-y: auto; touch-action: pan-y; }
+        #hud .hud-stats-wrap {
+          top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+          gap: 5px; align-items: flex-start;
+        }
+        #hud .stat-strip { padding: 5px 7px; gap: 6px; border-radius: 10px; }
+        #hud .stat-cell small { font-size: 9px; }
+        #hud .stat-cell strong { font-size: 13px; }
+        #hud .stat-cell.rank strong, #hud .stat-cell.kills strong { font-size: 12px; }
+        #hud .stat-divider { height: 20px; }
+        #hud .hud-actions { gap: 4px; }
+        #hud .hud-actions .icon-btn { min-width: 40px; height: 40px; padding: 0 7px; }
+        #hud .leaderboard {
+          top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+          width: clamp(105px, 29vw, 155px); padding: 5px 6px; border-radius: 10px;
+        }
+        #hud .lb-head { font-size: 10px; margin-bottom: 3px; padding-bottom: 3px; }
+        #hud .lb-head span:last-child { font-size: 8px; }
+        #hud .lb-item { font-size: 10px; padding: 2px; gap: 3px; }
+        #hud .lb-item:nth-child(n+5) { display: none; }
+        #hud .lb-score, #hud .lb-rank { font-size: 9px; }
+        #hud .lb-rank { width: 13px; }
+        #hud .lb-dot { width: 6px; height: 6px; }
+        #touchControls.visible {
+          display: flex; bottom: max(12px, env(safe-area-inset-bottom));
+          padding-left: max(14px, env(safe-area-inset-left));
+          padding-right: max(14px, env(safe-area-inset-right));
+        }
+        .joy-base { width: 90px; height: 90px; }
+        .joy-knob { width: 36px; height: 36px; }
+        .boost-btn { width: 60px; height: 60px; }
+      }
+      @media (max-width: 700px) and (orientation: landscape) {
+        #lobbyForm.lobby-custom-screen {
+          display: grid; grid-template-columns: minmax(100px, 22%) minmax(0, 1fr);
+          grid-template-rows: auto 1fr; gap: 8px;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side { grid-column: 1; grid-row: 1 / span 2; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box { flex-direction: column; gap: 4px; }
+        #lobbyForm.lobby-custom-screen .tabs, #lobbyForm.lobby-custom-screen .tab-panel { grid-column: 2; }
+        #lobbyForm.lobby-custom-screen .skin-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+        .joy-base { width: 76px; height: 76px; }
+        .boost-btn { width: 54px; height: 54px; }
+      }
+
+      @media (max-width: 700px), (pointer: coarse) and (max-width: 1100px) {
+        #lobbyForm.lobby-custom-screen:not(.lobby-arena-custom) .tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      }
+      @media (max-height: 500px) and (orientation: landscape) {
+        #gameOverOverlay .card { max-width: 510px; padding: 12px 16px; }
+        #gameOverOverlay .stats-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin: 8px 0; padding: 8px; gap: 6px; }
+        #gameOverOverlay .stats-grid .val { font-size: 16px; }
+        #gameOverOverlay .go-meta { margin-bottom: 8px; }
+        #gameOverOverlay .go-actions { flex-direction: row; gap: 8px; }
+        #gameOverOverlay .go-actions button { flex: 1; min-height: 40px; margin: 0; }
       }
     </style>
   </head>
@@ -4586,7 +4688,7 @@
           const topRows = sorted.slice(0, 10);
           // Keep the player's real rank label, but place them in a responsive display slot.
           if (playerSnake && myRank > 10) {
-            const playerDisplayIndex = window.matchMedia('(max-width: 900px)').matches ? 5 : 9;
+            const playerDisplayIndex = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-width: 1100px)').matches ? 3 : 9;
             topRows[playerDisplayIndex] = playerSnake;
           }
           lbList.innerHTML = topRows.map((s) => {
@@ -4649,25 +4751,12 @@
           return window.matchMedia('(max-width: 900px) and (orientation: portrait)').matches;
         }
         function updateMobileOrientation() {
-          rotateOverlay.classList.toggle('active', isMobilePortrait() && viewState !== 'TITLE_MENU');
+          rotateOverlay.classList.remove('active');
         }
         async function enterMobileFullscreen() {
-          if (!window.matchMedia('(max-width: 900px)').matches) return;
-          try {
-            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-              await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-            }
-          } catch (error) {
-            console.debug('Fullscreen is not available in this browser.', error);
-          }
-          try {
-            if (screen.orientation?.lock) await screen.orientation.lock('landscape');
-          } catch (error) {
-            console.debug('Orientation lock is not available; rotate the device manually.', error);
-          }
+          // Keep the browser's current orientation and available viewport.
           resize();
         }
-
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', () => setTimeout(resize, 180));
         if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
@@ -4750,13 +4839,15 @@
         };
         joyBase.addEventListener('pointerup', endJoy);
         joyBase.addEventListener('pointercancel', endJoy);
+        joyBase.addEventListener('lostpointercapture', endJoy);
 
         const setTouchBoost = (val) => {
           sound.unlock();
           touchBoosting = val;
           touchBoostBtn.classList.toggle('active', val);
         };
-        touchBoostBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setTouchBoost(true); });
+        touchBoostBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); touchBoostBtn.setPointerCapture(e.pointerId); setTouchBoost(true); });
+        touchBoostBtn.addEventListener('lostpointercapture', () => setTouchBoost(false));
         touchBoostBtn.addEventListener('pointerup', () => setTouchBoost(false));
         touchBoostBtn.addEventListener('pointercancel', () => setTouchBoost(false));
         touchBoostBtn.addEventListener('pointerleave', () => setTouchBoost(false));
