@@ -1045,6 +1045,40 @@
       @media (max-width: 380px) {
         #lobbyForm .tab-btn { padding: 7px 6px; font-size: 10px; }
       }
+
+      /* Main lobby layout matching the user's hand-drawn menu */
+      #lobbyForm { position: relative; }
+      #lobbyForm .lobby-menu-actions {
+        display:flex; justify-content:space-between; align-items:center;
+        position:absolute; top:18px; left:22px; right:22px; z-index:2; gap:14px;
+      }
+      #lobbyForm .lobby-menu-btn, #lobbyForm .lobby-back-btn {
+        border:1px solid rgba(110,231,183,.42); border-radius:11px;
+        background:rgba(16,185,129,.15); color:#d1fae5;
+        padding:11px 16px; font:700 13px var(--font-sans); cursor:pointer;
+      }
+      #lobbyForm .lobby-menu-btn:hover, #lobbyForm .lobby-back-btn:hover { background:rgba(16,185,129,.28); }
+      #lobbyForm .lobby-back-btn { display:none; margin:0 0 12px auto; }
+      #lobbyForm.lobby-menu-ready {
+        width:min(760px,94vw); max-width:760px; min-height:min(440px,calc(100dvh - 56px));
+        padding:76px 28px 30px; display:flex; flex-direction:column; align-items:center;
+        justify-content:center; overflow:visible;
+      }
+      #lobbyForm.lobby-menu-ready .hero-title { margin:0 0 22px; }
+      #lobbyForm.lobby-menu-ready .preview-box,
+      #lobbyForm.lobby-menu-ready .field,
+      #lobbyForm.lobby-menu-ready .tabs,
+      #lobbyForm.lobby-menu-ready .tab-panel,
+      #lobbyForm.lobby-menu-ready .controls-hint { display:none !important; }
+      #lobbyForm.lobby-menu-ready > .btn-primary { width:min(260px,80%); min-height:58px; font-size:18px; }
+      #lobbyForm:not(.lobby-menu-ready) .lobby-menu-actions { display:none; }
+      #lobbyForm:not(.lobby-menu-ready) .lobby-back-btn { display:block; }
+      @media (max-width:900px) {
+        #lobbyForm.lobby-menu-ready { width:min(94vw,700px); min-height:min(390px,calc(100dvh - 36px)); padding:68px 18px 22px; }
+        #lobbyForm .lobby-menu-actions { top:14px; left:14px; right:14px; }
+        #lobbyForm .lobby-menu-btn { padding:9px 11px; font-size:12px; }
+        #lobbyForm.lobby-menu-ready > .btn-primary { width:min(230px,76%); }
+      }
     </style>
   </head>
   <body>
@@ -1071,7 +1105,12 @@
         </div>
       </div>
 
-      <form id="lobbyForm" class="card">
+      <form id="lobbyForm" class="card lobby-menu-ready">
+        <div class="lobby-menu-actions">
+          <button type="button" class="lobby-menu-btn" id="customArenaBtn">کاستوم زمین</button>
+          <button type="button" class="lobby-menu-btn" id="customSkinBtn">کاستوم مار</button>
+        </div>
+        <button type="button" class="lobby-back-btn" id="lobbyBackBtn">بازگشت به منو</button>
         <div class="hero-title">
           <h1>Snake<span>.io</span></h1>
           <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
@@ -2767,6 +2806,19 @@
           }
           c.closePath();
         }
+
+        // Main lobby menu: top-left arena, top-right snake, centered start.
+        const lobbyForm = document.getElementById('lobbyForm');
+        const lobbyBackBtn = document.getElementById('lobbyBackBtn');
+        document.getElementById('customSkinBtn').addEventListener('click', () => {
+          lobbyForm.classList.remove('lobby-menu-ready');
+          document.querySelector('.tab-btn[data-tab="skin"]').click();
+        });
+        document.getElementById('customArenaBtn').addEventListener('click', () => {
+          lobbyForm.classList.remove('lobby-menu-ready');
+          document.querySelector('.tab-btn[data-tab="arena"]').click();
+        });
+        lobbyBackBtn.addEventListener('click', () => lobbyForm.classList.add('lobby-menu-ready'));
 
         // Tabs wiring
         document.querySelectorAll('.tab-btn').forEach((btn) => {
