@@ -1078,23 +1078,8 @@
         border:1px solid rgba(71,85,105,.55); border-radius:13px;
         background:rgba(2,6,23,.55);
       }
-      .arena-preview-title {
-        display:flex; align-items:center; justify-content:center; gap:7px;
-        color:#e2e8f0; font-size:13px; font-weight:800; letter-spacing:.1px;
-        margin:0 0 10px;
-      }
-      .arena-preview-card {
-        position:relative; overflow:hidden; padding:13px !important;
-        border:1px solid rgba(96,165,250,.22) !important;
-        border-radius:16px !important;
-        background:linear-gradient(145deg,rgba(15,23,42,.96),rgba(2,6,23,.94)) !important;
-        box-shadow:0 12px 30px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.05);
-      }
-      #arenaPreviewCanvas {
-        display:block; width:100%; height:auto; aspect-ratio:600 / 220;
-        border-radius:12px; border:1px solid rgba(148,163,184,.22);
-        box-shadow:0 8px 22px rgba(0,0,0,.28);
-      }
+      .arena-preview-title { color:#cbd5e1; font-size:12px; font-weight:700; margin:0 0 8px; }
+      #arenaPreviewCanvas { display:block; width:100%; height:auto; aspect-ratio:600 / 220; border-radius:9px; }
       #lobbyForm.lobby-arena-custom .preview-box,
       #lobbyForm.lobby-arena-custom .field { display:none !important; }
       /* Clean, compact customization layout */
@@ -2740,31 +2725,18 @@
           const w = preview.width, h = preview.height;
           const theme = getArenaTheme();
           c.clearRect(0, 0, w, h);
-
-          // Soft arena floor with a subtle center glow.
-          const bg = c.createLinearGradient(0, 0, w, h);
-          bg.addColorStop(0, theme.floor);
-          bg.addColorStop(1, '#07111f');
-          c.fillStyle = bg;
+          c.fillStyle = theme.floor;
           c.fillRect(0, 0, w, h);
-          const glow = c.createRadialGradient(w * .52, h * .48, 12, w * .52, h * .48, 270);
-          glow.addColorStop(0, 'rgba(255,255,255,.075)');
-          glow.addColorStop(1, 'rgba(0,0,0,.20)');
-          c.fillStyle = glow;
-          c.fillRect(0, 0, w, h);
-
-          // Selected grid, drawn softly so the arena stays readable.
           c.save();
           c.strokeStyle = theme.grid;
           c.fillStyle = theme.grid;
-          c.globalAlpha = .55;
           c.lineWidth = 1;
           if (config.gridStyle === 'lines') {
             for (let x = 0; x <= w; x += 30) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
             for (let y = 0; y <= h; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
           } else if (config.gridStyle === 'dots') {
             for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) {
-              c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI * 2); c.fill();
             }
           } else if (config.gridStyle === 'hex') {
             const size = 18, rowH = Math.sqrt(3) * size;
@@ -2772,80 +2744,36 @@
               const x = col * size * 1.5, y = row * rowH + (col % 2 ? rowH / 2 : 0);
               c.beginPath();
               for (let p = 0; p < 6; p++) {
-                const a = Math.PI / 3 * p, px = x + Math.cos(a) * size, py = y + Math.sin(a) * size;
-                if (!p) c.moveTo(px, py); else c.lineTo(px, py);
+                const a = Math.PI / 3 * p;
+                const px = x + Math.cos(a) * size, py = y + Math.sin(a) * size;
+                if (p === 0) c.moveTo(px, py); else c.lineTo(px, py);
               }
               c.closePath(); c.stroke();
             }
           }
           c.restore();
-
-          // Arena rings and a bright boundary frame.
-          c.save();
           c.strokeStyle = theme.ring;
-          c.globalAlpha = .22;
-          c.lineWidth = 2;
-          for (let r = 44; r < 190; r += 34) {
-            c.beginPath();
-            c.ellipse(w * .52, h * .52, r * 1.8, r * .55, 0, 0, Math.PI * 2);
-            c.stroke();
+          c.lineWidth = 3;
+          for (let r = 48; r < 190; r += 34) {
+            c.beginPath(); c.ellipse(w * 0.52, h * 0.52, r * 1.8, r * 0.55, 0, 0, Math.PI * 2); c.stroke();
           }
-          c.shadowColor = theme.wall;
-          c.shadowBlur = 14;
           c.strokeStyle = theme.wall;
-          c.globalAlpha = .95;
-          c.lineWidth = 4;
-          c.strokeRect(5, 5, w - 10, h - 10);
-          c.restore();
-
-          // Food pellets with tiny glow halos.
-          const food = ['#fbbf24', '#34d399', '#60a5fa', '#fb7185', '#f97316', '#a78bfa'];
-          [[78,58],[145,154],[245,45],[382,155],[520,72],[475,184],[300,177],[555,132]].forEach((p,i) => {
-            c.save();
-            c.shadowColor = food[i % food.length];
-            c.shadowBlur = 10;
-            c.fillStyle = food[i % food.length];
-            c.beginPath(); c.arc(p[0],p[1],4,0,Math.PI*2); c.fill();
-            c.restore();
-            c.fillStyle = 'rgba(255,255,255,.72)';
-            c.beginPath(); c.arc(p[0]-1.2,p[1]-1.2,1.2,0,Math.PI*2); c.fill();
+          c.lineWidth = 5;
+          c.strokeRect(3, 3, w - 6, h - 6);
+          const food = ['#fbbf24', '#34d399', '#60a5fa', '#fb7185', '#f97316'];
+          [[90,62],[145,155],[250,48],[390,150],[510,75],[470,185],[300,175]].forEach((p,i) => {
+            c.beginPath(); c.fillStyle = food[i % food.length]; c.arc(p[0],p[1],4.5,0,Math.PI*2); c.fill();
           });
-
-          // Smooth segmented snake with a clear head and eyes.
-          const points = [];
-          for (let i = 0; i < 10; i++) {
-            const t = i / 9;
-            points.push({x: 185 + t * 220, y: 125 - Math.sin(t * Math.PI * 1.55) * 48 + t * 12});
+          // A small decorative snake to make the arena preview recognizable.
+          c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 17;
+          c.strokeStyle = '#22c55e';
+          c.beginPath(); c.moveTo(205,132); c.bezierCurveTo(250,55,340,175,405,92); c.stroke();
+          for (let i = 0; i < 7; i++) {
+            const x = 210 + i * 28, y = 128 + Math.sin(i * 0.9) * 20;
+            c.beginPath(); c.fillStyle = i % 2 ? '#16a34a' : '#4ade80'; c.arc(x,y,8,0,Math.PI*2); c.fill();
           }
-          c.save();
-          c.lineCap = 'round'; c.lineJoin = 'round';
-          c.beginPath();
-          points.forEach((p,i) => { if (!i) c.moveTo(p.x,p.y); else c.lineTo(p.x,p.y); });
-          c.strokeStyle = 'rgba(0,0,0,.32)'; c.lineWidth = 25; c.stroke();
-          c.strokeStyle = '#16a34a'; c.lineWidth = 20; c.stroke();
-          points.slice(0,9).forEach((p,i) => {
-            const shade = i % 2 ? '#22c55e' : '#4ade80';
-            c.fillStyle = shade;
-            c.beginPath(); c.arc(p.x,p.y,9.5,0,Math.PI*2); c.fill();
-            c.strokeStyle = 'rgba(5,46,22,.35)'; c.lineWidth = 1.5; c.stroke();
-            c.fillStyle = 'rgba(255,255,255,.22)';
-            c.beginPath(); c.arc(p.x-2.5,p.y-3,3,0,Math.PI*2); c.fill();
-          });
-          const head = points[9];
-          c.fillStyle = '#86efac';
-          c.beginPath(); c.arc(head.x,head.y,12,0,Math.PI*2); c.fill();
-          c.strokeStyle = '#14532d'; c.lineWidth = 2; c.stroke();
-          c.fillStyle = '#052e16';
-          c.beginPath(); c.arc(head.x+3,head.y-4,2.1,0,Math.PI*2); c.fill();
-          c.beginPath(); c.arc(head.x+3,head.y+4,2.1,0,Math.PI*2); c.fill();
-          c.restore();
-
-          // Rounded inner edge keeps the preview polished.
-          c.save();
-          c.strokeStyle = 'rgba(255,255,255,.16)';
-          c.lineWidth = 2;
-          c.strokeRect(2,2,w-4,h-4);
-          c.restore();
+          c.beginPath(); c.fillStyle = '#86efac'; c.arc(405,92,11,0,Math.PI*2); c.fill();
+          c.fillStyle = '#0f172a'; c.beginPath(); c.arc(409,89,2,0,Math.PI*2); c.fill();
         }
 
         // === RENDER CUSTOMIZATION CONTROLS ===
