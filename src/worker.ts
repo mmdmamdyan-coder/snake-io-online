@@ -189,6 +189,9 @@ export class Leaderboard extends DurableObject<Env> {
     this.ctx.storage.sql.exec(
       "CREATE TABLE IF NOT EXISTS username_scores (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
     );
+    this.ctx.storage.sql.exec(
+      "CREATE TABLE IF NOT EXISTS player_names (player_id TEXT PRIMARY KEY, name_key TEXT NOT NULL)"
+    );
     const oldRecords = this.ctx.storage.sql.exec(
       "SELECT name, MAX(score) AS score, MAX(updated_at) AS updated_at FROM scores GROUP BY name COLLATE NOCASE"
     ).toArray() as Array<{ name: string; score: number; updated_at: number }>;
@@ -205,7 +208,20 @@ export class Leaderboard extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     const cors = { "Content-Type": "application/json", "Cache-Control": "no-store" };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
-    if (request.method === "GET") return Response.json({ records: this.topRecords() }, { headers: cors });
+    if (request.method === "GET") {
+      const records = this.topRecords();
+      const playerId = new URL(request.url).searchParams.get("playerId") || "";
+      const player = playerId ? this.ctx.storage.sql.exec(
+        "SELECT name_key FROM player_names WHERE player_id = ?", playerId
+      ).toArray() as Array<{ name_key: string }> : [];
+      const playerRecord = player.length
+        ? records.find((record) => record.name.toLocaleLowerCase() === player[0].name_key) || null
+        : null;
+      const playerRank = playerRecord
+        ? records.findIndex((record) => record.name.toLocaleLowerCase() === player[0].name_key) + 1
+        : null;
+      return Response.json({ records, playerRecord, playerRank }, { headers: cors });
+    }
     if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
     try {
       const body = await request.json() as { playerId?: unknown; name?: unknown; score?: unknown };
@@ -214,6 +230,10 @@ export class Leaderboard extends DurableObject<Env> {
       const score = typeof body.score === "number" && Number.isSafeInteger(body.score) ? body.score : 0;
       if (!playerId || !name || score < 1 || score > 1000000) return Response.json({ error: "Invalid score data" }, { status: 400, headers: cors });
       const now = Date.now();
+      this.ctx.storage.sql.exec(
+        "INSERT INTO player_names (player_id, name_key) VALUES (?, ?) ON CONFLICT(player_id) DO UPDATE SET name_key = excluded.name_key",
+        playerId, name.toLocaleLowerCase()
+      );
       // Store scores by username, not by device/player ID. A username's
       // previous best is retained and can only increase.
       const nameKey = name.toLocaleLowerCase();
@@ -221,7 +241,10 @@ export class Leaderboard extends DurableObject<Env> {
         "INSERT INTO username_scores (name_key, name, score, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(name_key) DO UPDATE SET score = MAX(username_scores.score, excluded.score), updated_at = CASE WHEN excluded.score > username_scores.score THEN excluded.updated_at ELSE username_scores.updated_at END",
         nameKey, name, score, now
       );
-      return Response.json({ ok: true, records: this.topRecords() }, { headers: cors });
+      const records = this.topRecords();
+      const playerRecord = records.find((record) => record.name.toLocaleLowerCase() === nameKey) || null;
+      const playerRank = playerRecord ? records.findIndex((record) => record.name.toLocaleLowerCase() === nameKey) + 1 : null;
+      return Response.json({ ok: true, records, playerRecord, playerRank }, { headers: cors });
     } catch {
       return Response.json({ error: "Invalid request" }, { status: 400, headers: cors });
     }
