@@ -1460,6 +1460,36 @@
         const STORAGE_MUSIC = 'snakeio_single_music';
         const STORAGE_CONFIG = 'snakeio_single_custom_v2';
         const STORAGE_RECORDS = 'snakeio_offline_records_v1';
+        const STORAGE_PLAYER_ID = 'snakeio_global_player_id';
+        const GLOBAL_LEADERBOARD_URL = '/api/leaderboard';
+        let globalLeaderboard = [];
+        function getGlobalPlayerId() {
+          let id = localStorage.getItem(STORAGE_PLAYER_ID);
+          if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2)); localStorage.setItem(STORAGE_PLAYER_ID, id); }
+          return id;
+        }
+        async function refreshGlobalLeaderboard() {
+          try {
+            const response = await fetch(GLOBAL_LEADERBOARD_URL, { cache: 'no-store' });
+            if (!response.ok) throw new Error('Leaderboard request failed');
+            const data = await response.json();
+            if (!Array.isArray(data.records)) throw new Error('Invalid leaderboard data');
+            globalLeaderboard = data.records;
+            return true;
+          } catch (error) { console.warn('Global leaderboard is temporarily unavailable.', error); return false; }
+        }
+        async function submitGlobalRecord(name, score) {
+          try {
+            const response = await fetch(GLOBAL_LEADERBOARD_URL, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ playerId: getGlobalPlayerId(), name: String(name || 'بازیکن').trim().slice(0, 18), score: Math.floor(score) })
+            });
+            if (!response.ok) throw new Error('Record submission failed');
+            const data = await response.json();
+            if (Array.isArray(data.records)) globalLeaderboard = data.records;
+            return true;
+          } catch (error) { console.warn('Could not submit global score. It will remain local only.', error); return false; }
+        }
 
         const SNAKE_SKINS = [
           { id: 'emerald', name: 'زمردی', colors: ['#10b981', '#059669', '#34d399'], headColor: '#10b981', accentColor: '#a7f3d0', eyeColor: '#ffffff', pattern: 'scales' },
@@ -3103,15 +3133,21 @@
           catch (error) { console.warn('Could not save offline leaderboard.', error); }
         }
 
-        function renderOfflineLeaderboard() {
+        async function renderOfflineLeaderboard() {
           const rows = document.getElementById('offlineRankRows');
           if (!rows) return;
           rows.replaceChildren();
-          const records = loadOfflineRecords().sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 30);
+          const loading = document.createElement('div');
+          loading.className = 'offline-rank-empty';
+          loading.textContent = 'در حال دریافت رتبه‌های بازیکنان...';
+          rows.appendChild(loading);
+          await refreshGlobalLeaderboard();
+          rows.replaceChildren();
+          const records = globalLeaderboard.slice(0, 30);
           if (!records.length) {
             const empty = document.createElement('div');
             empty.className = 'offline-rank-empty';
-            empty.textContent = 'هنوز رکوردی ثبت نشده؛ یک دست بازی کن تا اولین رکوردت اینجا نمایش داده شود.';
+            empty.textContent = 'هنوز رکوردی ثبت نشده است. اولین رکورد را ثبت کن!';
             rows.appendChild(empty);
             return;
           }
@@ -3119,19 +3155,17 @@
             const row = document.createElement('div');
             row.className = 'offline-rank-row';
             const rank = document.createElement('span');
-            rank.className = 'rank-number';
-            rank.textContent = '#' + (index + 1);
+            rank.className = 'rank-number'; rank.textContent = '#' + (index + 1);
             const name = document.createElement('span');
-            name.textContent = record.name;
-            name.style.overflow = 'hidden';
-            name.style.textOverflow = 'ellipsis';
-            name.style.whiteSpace = 'nowrap';
+            name.textContent = record.name; name.style.overflow = 'hidden'; name.style.textOverflow = 'ellipsis'; name.style.whiteSpace = 'nowrap';
             const score = document.createElement('span');
-            score.className = 'rank-score';
-            score.textContent = Math.floor(Number(record.score)).toLocaleString('en-US');
-            row.append(rank, name, score);
-            rows.appendChild(row);
+            score.className = 'rank-score'; score.textContent = Math.floor(Number(record.score)).toLocaleString('en-US');
+            row.append(rank, name, score); rows.appendChild(row);
           });
+        }
+
+        function renderOfflineLeaderboardIfOpen() {
+          if (lobbyForm.classList.contains('offline-ranks-screen')) renderOfflineLeaderboard();
         }
 
         function syncBestLabel() {
@@ -3605,6 +3639,7 @@
           const isNewBest = bestScore > prevBest;
           if (isNewBest) localStorage.setItem(STORAGE_BEST, String(bestScore));
           saveOfflineRecord(playerName, Math.max(maxScore, finalScore));
+          submitGlobalRecord(playerName, Math.max(maxScore, finalScore)).then((ok) => { if (ok) renderOfflineLeaderboardIfOpen(); });
 
           goReason.textContent = reason === 'wall'
             ? 'با دیوار محدوده برخورد کردید'
@@ -4833,6 +4868,8 @@
         renderCustomizationUI();
         resize();
         initWorld();
+        // Fetch shared player rankings during the same initial site bootstrap.
+        refreshGlobalLeaderboard();
 
         let lastTime = performance.now();
         let hudTimer = 0;
