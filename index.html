@@ -3143,7 +3143,7 @@
           rows.appendChild(loading);
           await refreshGlobalLeaderboard();
           rows.replaceChildren();
-          const records = globalLeaderboard.slice(0, 30);
+          const records = globalLeaderboard;
           if (!records.length) {
             const empty = document.createElement('div');
             empty.className = 'offline-rank-empty';
