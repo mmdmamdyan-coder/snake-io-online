@@ -1304,6 +1304,21 @@
         #gameOverOverlay .go-actions { flex-direction: row; gap: 8px; }
         #gameOverOverlay .go-actions button { flex: 1; min-height: 40px; margin: 0; }
       }
+      /* Horizontal snake preview, including on phones. */
+      #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
+        display:block; width:100%; max-width:340px; height:auto; max-height:none; aspect-ratio:480 / 124;
+      }
+      @media (max-width: 700px), (pointer: coarse) and (max-width: 1100px) {
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box { flex-direction:row; align-items:center; justify-content:space-between; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-meta { width:auto; flex:0 0 auto; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
+          width:65%; max-width:260px; height:auto; max-height:none;
+        }
+      }
+      @media (max-width: 700px) and (orientation: landscape) {
+        #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box { flex-direction:column; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { width:100%; max-width:100%; }
+      }
     </style>
   </head>
   <body>
@@ -1355,7 +1370,7 @@
             <small>پیش‌نمایش زنده</small>
             <strong id="selectedSkinName">زمردی</strong>
           </div>
-          <canvas id="previewCanvas" width="124" height="480"></canvas>
+          <canvas id="previewCanvas" width="480" height="124"></canvas>
         </div>
 
         <div class="field">
@@ -2933,8 +2948,8 @@
           const theme = getArenaTheme();
           pCtx.setTransform(1, 0, 0, 1, 0, 0);
           pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-          pCtx.translate(0, previewCanvas.height);
-          pCtx.rotate(-Math.PI / 2);
+
+
           pCtx.fillStyle = theme.floor;
           pCtx.fillRect(0, 0, w, h);
 
