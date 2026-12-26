@@ -2975,7 +2975,7 @@
           lobbyForm.classList.remove('lobby-menu-ready', 'lobby-arena-custom');
           lobbyForm.classList.add('lobby-custom-screen');
           document.getElementById('tabSkin').classList.toggle('hidden', mode !== 'skin');
-          document.getElementById('tabStyle').classList.toggle('hidden', mode !== 'skin');
+          document.getElementById('tabStyle').classList.add('hidden');
           document.getElementById('tabArena').classList.toggle('hidden', mode !== 'arena');
           document.querySelectorAll('.tab-btn').forEach((b) => {
             b.hidden = mode === 'arena' ? true : b.dataset.tab === 'arena';
