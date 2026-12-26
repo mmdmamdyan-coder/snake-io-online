@@ -1365,7 +1365,7 @@
       }
           /* Reserve room for host-app controls on narrow mobile screens. */
       @media (max-width: 700px) {
-        :root { --mobile-host-gap: max(76px, env(safe-area-inset-top, 0px), var(--safe-top, 0px)); }
+        :root { --mobile-host-gap: max(16px, env(safe-area-inset-top, 0px), var(--safe-top, 0px)); }
         .top-bar, .in-eitaa .top-bar {
           top: var(--mobile-host-gap);
           padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
@@ -1382,7 +1382,21 @@
         }
         .top-bar .sep, .top-bar #lobbyCount { display:none; }
       }
-    </style>
+          @media (max-width: 700px) {
+        .in-eitaa.eitaa-fullscreen { --mobile-host-gap: max(76px, env(safe-area-inset-top, 0px), var(--safe-top, 0px)); }
+      }
+      @media (orientation: landscape) and (max-width: 1100px) and (pointer: coarse),
+             (orientation: landscape) and (max-height: 600px) {
+        :root, .in-eitaa, .in-eitaa.eitaa-fullscreen {
+          --mobile-host-gap: max(76px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+        }
+        .top-bar, .in-eitaa .top-bar { top:var(--mobile-host-gap); padding:4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); }
+        #lobbyOverlay:not(.hidden), .in-eitaa #lobbyOverlay:not(.hidden) { padding-top:calc(var(--mobile-host-gap) + 52px); }
+        .overlay:not(#lobbyOverlay), .in-eitaa .overlay:not(#lobbyOverlay) { padding-top:var(--mobile-host-gap); }
+        #hud .hud-stats-wrap, #hud .leaderboard, .in-eitaa #hud .hud-stats-wrap, .in-eitaa #hud .leaderboard { top:var(--mobile-host-gap); }
+        #lobbyForm { max-height:100%; overflow-y:auto; }
+      }
+</style>
   </head>
   <body>
     <canvas id="gameCanvas"></canvas>
