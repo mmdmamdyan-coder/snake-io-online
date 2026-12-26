@@ -1337,6 +1337,32 @@
       .in-eitaa[data-eitaa-scheme="light"] .top-bar { background:var(--eitaa-bg, #f8fafc); }
       .in-eitaa[data-eitaa-scheme="light"] .top-bar .brand-row,
       .in-eitaa[data-eitaa-scheme="light"] .top-bar .wordmark { color:var(--eitaa-text, #0f172a); }
+      /* Reserve room for Eitaa's native header, even when its inset is reported as zero. */
+      .in-eitaa { --eitaa-ui-top: max(64px, var(--safe-top)); --eitaa-ui-bottom: max(24px, var(--safe-bottom)); }
+      .in-eitaa.eitaa-fullscreen { --eitaa-ui-top: max(48px, var(--safe-top)); }
+      .in-eitaa .eitaa-close { display:none !important; }
+      .in-eitaa .top-bar {
+        top:0; padding:var(--eitaa-ui-top) max(10px, var(--safe-right)) 8px max(10px, var(--safe-left));
+        background:transparent !important; gap:8px; flex-wrap:nowrap; direction:rtl;
+      }
+      .in-eitaa .top-bar .brand-row {
+        min-width:0; white-space:nowrap; color:#f1f5f9;
+        background:rgba(15,23,42,.85); padding:6px 9px; border-radius:10px;
+      }
+      .in-eitaa .top-bar .wordmark { color:#fff !important; }
+      .in-eitaa #lobbyOverlay:not(.hidden) {
+        padding-top:calc(var(--eitaa-ui-top) + 56px);
+      }
+      .in-eitaa .overlay:not(#lobbyOverlay) { padding-top:var(--eitaa-ui-top); }
+      .in-eitaa #hud .hud-stats-wrap, .in-eitaa #hud .leaderboard { top:var(--eitaa-ui-top); }
+      .in-eitaa #touchControls.visible { bottom:var(--eitaa-ui-bottom); }
+      @media (max-width: 480px) {
+        .in-eitaa .top-bar .sep, .in-eitaa #lobbyCount { display:none; }
+        .in-eitaa .top-bar .icon-btn { min-width:40px; height:40px; padding:0 8px; }
+      }
+      @media (max-height: 500px) and (orientation: landscape) {
+        .in-eitaa #lobbyOverlay:not(.hidden) { padding-top:calc(var(--eitaa-ui-top) + 50px); }
+      }
     </style>
   </head>
   <body>
@@ -4809,6 +4835,7 @@
             root.style.setProperty('--eitaa-safe-' + side, Math.max(0, ...values) + 'px');
           }
           root.dataset.eitaaScheme = app.colorScheme || 'dark';
+          root.classList.toggle('eitaa-fullscreen', Boolean(app.isFullscreen));
           syncFullscreenButtons();
           resize();
         }
