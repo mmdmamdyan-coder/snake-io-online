@@ -1071,6 +1071,8 @@
       #lobbyForm.lobby-menu-ready .tab-panel,
       #lobbyForm.lobby-menu-ready .controls-hint { display:none !important; }
       #lobbyForm.lobby-menu-ready > .btn-primary { width:min(260px,80%); min-height:58px; font-size:18px; }
+      #lobbyForm.lobby-menu-ready > .rank-below-start { display:block; margin-top:14px; min-width:190px; }
+      #lobbyForm:not(.lobby-menu-ready) > .rank-below-start { display:none; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-menu-actions { display:none; }
       #lobbyForm:not(.lobby-menu-ready) .lobby-back-btn { display:block; }
       #lobbyForm .offline-leaderboard { display:none; }
@@ -1222,7 +1224,6 @@
       <form id="lobbyForm" class="card lobby-menu-ready">
         <div class="lobby-menu-actions">
           <button type="button" class="lobby-menu-btn" id="customArenaBtn">کاستوم زمین</button>
-          <button type="button" class="lobby-menu-btn" id="offlineRanksBtn">🏆 رتبه‌بندی</button>
           <button type="button" class="lobby-menu-btn" id="customSkinBtn">کاستوم مار</button>
         </div>
         <button type="button" class="lobby-back-btn" id="lobbyBackBtn">بازگشت به منو</button>
@@ -1324,6 +1325,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"></polygon></svg>
           <span>شروع بازی</span>
         </button>
+        <button type="button" class="lobby-menu-btn rank-below-start" id="offlineRanksBtn">🏆 رتبه‌بندی</button>
 
         <div class="controls-hint">
           <span>حرکت: موس یا کلیدهای جهت</span>
