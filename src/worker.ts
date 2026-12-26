@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 
 interface Env {
   GAME_ROOM: DurableObjectNamespace<GameRoom>;
+  LEADERBOARD: DurableObjectNamespace<Leaderboard>;
   ASSETS: Fetcher;
 }
 
@@ -31,6 +32,10 @@ type SocketState = {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/leaderboard") {
+      const stub = env.LEADERBOARD.get(env.LEADERBOARD.idFromName("global-top-30"));
+      return stub.fetch(request);
+    }
     if (url.pathname === "/ws") {
       if (request.headers.get("Upgrade") !== "websocket") {
         return new Response("WebSocket upgrade required", { status: 426 });
@@ -167,5 +172,45 @@ export class GameRoom extends DurableObject<Env> {
         try { socket.send(payload); } catch {}
       }
     }
+  }
+}
+
+
+// Shared global leaderboard. This is separate from the gameplay room, so the
+// game itself remains fully local/offline; only score sync uses this endpoint.
+export class Leaderboard extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.ctx.storage.sql.exec(
+      "CREATE TABLE IF NOT EXISTS scores (player_id TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
+    );
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const cors = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+    if (request.method === "GET") return Response.json({ records: this.topRecords() }, { headers: cors });
+    if (request.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
+    try {
+      const body = await request.json() as { playerId?: unknown; name?: unknown; score?: unknown };
+      const playerId = typeof body.playerId === "string" && /^[a-zA-Z0-9-]{12,64}$/.test(body.playerId) ? body.playerId : "";
+      const name = typeof body.name === "string" ? body.name.replace(/[<>]/g, "").trim().slice(0, 18) : "";
+      const score = typeof body.score === "number" && Number.isSafeInteger(body.score) ? body.score : 0;
+      if (!playerId || !name || score < 1 || score > 1000000) return Response.json({ error: "Invalid score data" }, { status: 400, headers: cors });
+      const now = Date.now();
+      this.ctx.storage.sql.exec(
+        "INSERT INTO scores (player_id, name, score, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(player_id) DO UPDATE SET name = excluded.name, score = MAX(scores.score, excluded.score), updated_at = excluded.updated_at",
+        playerId, name, score, now
+      );
+      return Response.json({ ok: true, records: this.topRecords() }, { headers: cors });
+    } catch {
+      return Response.json({ error: "Invalid request" }, { status: 400, headers: cors });
+    }
+  }
+
+  private topRecords(): Array<{ name: string; score: number }> {
+    return this.ctx.storage.sql.exec(
+      "SELECT name, score FROM scores ORDER BY score DESC, updated_at ASC LIMIT 30"
+    ).toArray() as Array<{ name: string; score: number }>;
   }
 }
