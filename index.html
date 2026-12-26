@@ -1319,6 +1319,7 @@
         #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box { flex-direction:column; }
         #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { width:100%; max-width:100%; }
       }
+      .fullscreen-btn[hidden] { display:none !important; }
     </style>
   </head>
   <body>
@@ -1340,6 +1341,7 @@
           <span id="lobbyCount" class="tabular">۳۲ مار در میدان</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button>
           <button id="lobbyMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button>
           <button id="lobbySoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button>
         </div>
@@ -1487,6 +1489,7 @@
         </div>
 
         <div class="hud-actions">
+          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button>
           <button id="hudMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button>
           <button id="hudSoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button>
           <button id="hudExitBtn" type="button" class="icon-btn" aria-label="بازگشت به منو">
@@ -3577,7 +3580,7 @@
         }
 
         function startPlayerMatch() {
-          enterMobileFullscreen();
+          enterGameFullscreen();
           sound.unlock();
           sound.stopBoost();
           sound.playStart();
@@ -3620,9 +3623,7 @@
         }
 
         function exitToLobby() {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-          }
+
           rotateOverlay.classList.remove('active');
           disconnectMultiplayer();
           sound.stopBoost();
@@ -4768,14 +4769,46 @@
         function updateMobileOrientation() {
           rotateOverlay.classList.remove('active');
         }
-        async function enterMobileFullscreen() {
-          // Keep the browser's current orientation and available viewport.
+        function fullscreenElement() {
+          return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+        function syncFullscreenButtons() {
+          const active = Boolean(fullscreenElement());
+          const supported = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+          const icon = active
+            ? '<path d="M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6"/>'
+            : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/>';
+          for (const button of document.querySelectorAll('.fullscreen-btn')) {
+            button.hidden = !supported;
+            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>';
+            button.setAttribute('aria-label', active ? 'خروج از تمام‌صفحه' : 'نمایش تمام‌صفحه');
+            button.title = button.getAttribute('aria-label');
+          }
+        }
+        async function enterGameFullscreen() {
+          const root = document.documentElement;
+          if (fullscreenElement()) return;
+          const request = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (!request) return;
+          try { await request.call(root); } catch { /* Browser may disallow fullscreen here. */ }
           resize();
         }
+        async function toggleFullscreen() {
+          if (!fullscreenElement()) return enterGameFullscreen();
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) {
+            try { await exit.call(document); } catch { /* Keep the current display mode. */ }
+          }
+        }
+
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', () => setTimeout(resize, 180));
         if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
-        document.addEventListener('fullscreenchange', () => setTimeout(resize, 80));
+        document.querySelectorAll('.fullscreen-btn').forEach(button => button.addEventListener('click', toggleFullscreen));
+        const onFullscreenChange = () => { syncFullscreenButtons(); setTimeout(resize, 80); };
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+        syncFullscreenButtons();
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) setTimeout(resize, 100);
         });
