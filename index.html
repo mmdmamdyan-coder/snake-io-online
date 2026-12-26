@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Snake.io — بازی مار آنلاین و آفلاین</title>
-    <meta name="description" content="بازی کامل Snake.io در یک فایل HTML مستقل با کاستوم‌سازی پیشرفته مار و میدان، افکت‌های صوتی سرعت، نقشه کوچک، جدول برترین‌ها و کنترل روان موبایل و دسکتاپ." />
-    <meta property="og:title" content="Snake.io — بازی مار" />
-    <meta property="og:description" content="بازی کامل Snake.io در یک فایل HTML مستقل با کاستوم‌سازی کامل مار و گرافیک روان." />
+    <title>مارپیچ — بازی مار</title>
+    <meta name="description" content="بازی مارپیچ در یک فایل HTML مستقل با کاستوم‌سازی پیشرفته مار و میدان، افکت‌های صوتی سرعت، نقشه کوچک، جدول برترین‌ها و کنترل روان موبایل و دسکتاپ." />
+    <meta property="og:title" content="مارپیچ — بازی مار" />
+    <meta property="og:description" content="بازی مارپیچ در یک فایل HTML مستقل با کاستوم‌سازی کامل مار و گرافیک روان." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -183,6 +183,12 @@
         color: #fff;
       }
 
+      .hero-title h1, .brand-row .wordmark { font-family: var(--font-sans); }
+      .hero-title h1.game-logo { display:flex; align-items:center; justify-content:center; }
+      .game-logo-image {
+        display:block; width:clamp(170px, 30vw, 260px); max-width:100%; height:auto;
+        filter:drop-shadow(0 0 2px rgba(209,250,229,.75)) drop-shadow(0 0 9px rgba(167,243,208,.42));
+      }
       .hero-title h1 span {
         color: #34d399;
       }
@@ -1132,11 +1138,12 @@
         display:flex !important; flex-direction:column; width:100%; margin:0;
         padding:8px; gap:8px; border:0; background:transparent;
       }
+      #lobbyForm.lobby-custom-screen .custom-preview-side .preview-box { align-items:center; }
       #lobbyForm.lobby-custom-screen .custom-preview-side .preview-meta {
         width:100%; text-align:center; align-items:center;
       }
       #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
-        width:100%; max-width:100%; height:auto; aspect-ratio:480 / 124;
+        width:auto; max-width:100%; height:240px; aspect-ratio:124 / 480;
       }
       #lobbyForm.lobby-custom-screen .custom-preview-side #arenaPreviewCanvas {
         width:100%; height:auto; aspect-ratio:600 / 220;
@@ -1183,7 +1190,7 @@
         #lobbyForm.lobby-custom-screen .custom-preview-side {
           width:100%; min-height:0; padding:8px; gap:4px;
         }
-        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { max-height:86px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { height:180px; max-height:180px; width:auto; }
         #lobbyForm.lobby-custom-screen .custom-preview-side #arenaPreviewCanvas { max-height:120px; }
         #lobbyForm.lobby-custom-screen .tab-btn { min-height:38px; font-size:11px; }
         #lobbyForm.lobby-custom-screen .tab-panel { padding:9px; }
@@ -1211,7 +1218,7 @@
     <div id="lobbyOverlay" class="overlay">
       <div class="top-bar">
         <div class="brand-row">
-          <span class="wordmark">Snake.io</span>
+          <span class="wordmark">مارپیچ</span>
           <span class="sep" aria-hidden="true">·</span>
           <span id="lobbyCount" class="tabular">۳۲ مار در میدان</span>
         </div>
@@ -1233,12 +1240,11 @@
           <div id="offlineRankRows" class="offline-rank-rows"></div>
         </section>
         <div id="customPreviewSide" class="custom-preview-side">
-          <div class="custom-preview-heading">پیش‌نمایش</div>
+          
         </div>
         <div id="previewHome"></div>
         <div class="hero-title">
-          <h1>Snake<span>.io</span></h1>
-          <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
+          <h1 class="game-logo"><img class="game-logo-image" src="marpich-logo-transparent.png" alt="مارپیچ" /></h1>        <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
           <div id="lobbyBest" class="best-line tabular hidden"></div>
         </div>
 
@@ -1247,7 +1253,7 @@
             <small>پیش‌نمایش زنده</small>
             <strong id="selectedSkinName">زمردی</strong>
           </div>
-          <canvas id="previewCanvas" width="480" height="124"></canvas>
+          <canvas id="previewCanvas" width="124" height="480"></canvas>
         </div>
 
         <div class="field">
@@ -1296,7 +1302,7 @@
             <div id="eyeGrid" class="opt-grid"></div>
           </div>
           <div class="opt-row">
-            <span class="opt-label">تاج و اکسسوری سر</span>
+            <span class="opt-label">تزئینات سر</span>
             <div id="accGrid" class="opt-grid"></div>
           </div>
           <div class="opt-row">
@@ -1431,7 +1437,7 @@
             </svg>
             <span>بازی دوباره</span>
           </button>
-          <button id="backLobbyBtn" type="button" class="btn-secondary">تغییر نام و شخصی‌سازی مار</button>
+          <button id="backLobbyBtn" type="button" class="btn-secondary">بازگشت به منو</button>
         </div>
       </div>
     </div>
@@ -1521,22 +1527,20 @@
         ];
 
         const EYE_STYLES = [
-          { id: 'classic', label: 'کلاسیک' },
-          { id: 'fierce', label: 'خشمگین' },
-          { id: 'cute', label: 'درشت' },
-          { id: 'visor', label: 'سایبورگ' },
-          { id: 'sleepy', label: 'آرام' },
+          { id: 'classic', label: 'کهربایی' },
+          { id: 'fierce', label: 'یاقوتی' },
+          { id: 'cute', label: 'آبی درخشان' },
+          { id: 'visor', label: 'آمتیستی' },
+          { id: 'sleepy', label: 'زمردی' },
         ];
-
         const ACCESSORIES = [
-          { id: 'none', label: 'هیچ' },
-          { id: 'crown', label: 'تاج' },
-          { id: 'horns', label: 'شاخ' },
-          { id: 'glasses', label: 'عینک' },
-          { id: 'hat', label: 'کلاه' },
-          { id: 'bow', label: 'پاپیون' },
+          { id: 'none', label: 'بدون اکسسوری' },
+          { id: 'crown', label: 'تاج زرین' },
+          { id: 'horns', label: 'باله زمردی' },
+          { id: 'glasses', label: 'عینک بلوری' },
+          { id: 'hat', label: 'نشان آبی' },
+          { id: 'bow', label: 'نگین صورتی' },
         ];
-
         const TRAIL_STYLES = [
           { id: 'sparks', label: 'جرقه' },
           { id: 'fire', label: 'شعله' },
@@ -1646,7 +1650,7 @@
         }
 
         function scoreToSegmentCount(score) {
-          return Math.min(200, Math.max(12, Math.floor(12 + score * 0.25)));
+          return Math.max(12, Math.floor(12 + score * 0.25));
         }
 
         function escapeHtml(str) {
@@ -2429,39 +2433,6 @@
             c.restore();
           }
 
-          // Curved horns drawn beneath skull edge
-          if (accessory === 'horns') {
-            c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            for (const side of [-1, 1]) {
-              const hGrad = c.createLinearGradient(-headR * 0.2, side * headR * 0.6, -headR * 0.8, side * headR * 1.5);
-              hGrad.addColorStop(0, '#d97706');
-              hGrad.addColorStop(0.55, '#fef3c7');
-              hGrad.addColorStop(1, '#fffbeb');
-              c.fillStyle = hGrad;
-              c.strokeStyle = '#78350f';
-              c.lineWidth = 1.4;
-              c.beginPath();
-              c.moveTo(-headR * 0.3, side * headR * 0.54);
-              c.quadraticCurveTo(-headR * 1.02, side * headR * 1.18, -headR * 0.52, side * headR * 1.52);
-              c.quadraticCurveTo(-headR * 0.12, side * headR * 0.98, headR * 0.14, side * headR * 0.64);
-              c.closePath();
-              c.fill();
-              c.stroke();
-              // Horn ridge lines
-              c.strokeStyle = 'rgba(120, 53, 15, 0.35)';
-              c.lineWidth = 1;
-              c.beginPath();
-              c.moveTo(-headR * 0.42, side * headR * 0.95);
-              c.lineTo(-headR * 0.18, side * headR * 0.82);
-              c.moveTo(-headR * 0.56, side * headR * 1.2);
-              c.lineTo(-headR * 0.32, side * headR * 1.05);
-              c.stroke();
-            }
-            c.restore();
-          }
-
           // Sculpted anatomical serpent head (slightly elongated snout + lateral cheek/jaw plates)
           c.save();
           c.translate(hx, hy);
@@ -2535,232 +2506,125 @@
         }
 
         function drawSnakeHeadDetails(c, hx, hy, angle, headR, skin, eyeStyle, accessory) {
-          // Eyes
-          const eyeDist = headR * 0.52;
-          const eyeSpread = eyeStyle === 'cute' ? 0.68 : 0.58;
-          const eyeR = Math.max(4.8, headR * (eyeStyle === 'cute' ? 0.43 : 0.31));
-          const pupilR = eyeR * (eyeStyle === 'cute' ? 0.72 : 0.56);
-
-          if (eyeStyle === 'visor') {
+          c.save();
+          c.translate(hx, hy);
+          c.rotate(angle);
+          c.scale(headR, headR);
+          const palettes = {
+            classic: ['#fef3c7', '#d97706'],
+            fierce: ['#fecaca', '#dc2626'],
+            cute: ['#e0f2fe', '#0ea5e9'],
+            visor: ['#e9d5ff', '#9333ea'],
+            sleepy: ['#dcfce7', '#16a34a']
+          };
+          const colors = palettes[eyeStyle] || palettes.classic;
+          for (const side of [-1, 1]) {
             c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            c.fillStyle = '#090d16';
-            c.strokeStyle = '#38bdf8';
-            c.lineWidth = 2;
+            c.translate(0.39, side * 0.53);
+            c.rotate(side * -0.22);
+            const wide = eyeStyle === 'cute' ? 0.34 : 0.31;
+            const tall = eyeStyle === 'sleepy' ? 0.12 : eyeStyle === 'fierce' ? 0.16 : 0.22;
             c.beginPath();
-            c.roundRect(headR * 0.16, -headR * 0.72, headR * 0.56, headR * 1.44, 6);
-            c.fill();
-            c.stroke();
-            // Glowing scanner stripe + specular slant
-            c.fillStyle = '#38bdf8';
-            c.fillRect(headR * 0.36, -headR * 0.54, headR * 0.18, headR * 1.08);
-            c.fillStyle = 'rgba(255,255,255,0.5)';
-            c.fillRect(headR * 0.22, -headR * 0.54, headR * 0.08, headR * 0.42);
-            c.restore();
-          } else {
-            for (const side of [-1, 1]) {
-              const ea = angle + side * eyeSpread;
-              const ex = hx + Math.cos(ea) * eyeDist;
-              const ey = hy + Math.sin(ea) * eyeDist;
-
-              // Eye socket shadow
-              c.fillStyle = 'rgba(2, 6, 23, 0.35)';
-              c.beginPath();
-              c.arc(ex, ey, eyeR + 1.4, 0, Math.PI * 2);
-              c.fill();
-
-              // Sclera with soft shading
-              const sGrad = c.createRadialGradient(ex - eyeR * 0.2, ey - eyeR * 0.2, eyeR * 0.1, ex, ey, eyeR);
-              sGrad.addColorStop(0, '#ffffff');
-              sGrad.addColorStop(1, skin.eyeColor);
-              c.fillStyle = sGrad;
-              c.beginPath();
-              c.arc(ex, ey, eyeR, 0, Math.PI * 2);
-              c.fill();
-
-              // Colored iris ring
-              const px = ex + Math.cos(angle) * (eyeR * 0.28);
-              const py = ey + Math.sin(angle) * (eyeR * 0.28);
-              c.fillStyle = skin.accentColor;
-              c.globalAlpha = 0.72;
-              c.beginPath();
-              c.arc(px, py, pupilR * 1.15, 0, Math.PI * 2);
-              c.fill();
-              c.globalAlpha = 1;
-
-              // Reptile slit pupil for classic/fierce, glossy round pupil for cute/sleepy
-              c.fillStyle = '#0f172a';
-              if (eyeStyle === 'fierce' || eyeStyle === 'classic') {
-                c.save();
-                c.translate(px, py);
-                c.rotate(angle);
-                c.beginPath();
-                c.ellipse(0, 0, pupilR * 0.46, pupilR * 0.96, 0, 0, Math.PI * 2);
-                c.fill();
-                c.restore();
-              } else {
-                c.beginPath();
-                c.arc(px, py, pupilR, 0, Math.PI * 2);
-                c.fill();
-              }
-
-              // Twin crisp glossy catchlights
-              c.fillStyle = '#fff';
-              c.beginPath();
-              c.arc(px - pupilR * 0.28, py - pupilR * 0.3, pupilR * (eyeStyle === 'cute' ? 0.42 : 0.3), 0, Math.PI * 2);
-              c.fill();
-              c.globalAlpha = 0.65;
-              c.beginPath();
-              c.arc(px + pupilR * 0.22, py + pupilR * 0.28, pupilR * 0.16, 0, Math.PI * 2);
-              c.fill();
-              c.globalAlpha = 1;
-
-              if (eyeStyle === 'sleepy') {
-                c.save();
-                c.translate(ex, ey);
-                c.rotate(angle);
-                c.fillStyle = skin.headColor;
-                c.beginPath();
-                c.arc(0, 0, eyeR + 0.8, Math.PI * 0.52, Math.PI * 1.48);
-                c.closePath();
-                c.fill();
-                c.strokeStyle = 'rgba(2,6,23,0.4)';
-                c.lineWidth = 1.2;
-                c.stroke();
-                c.restore();
-              } else if (eyeStyle === 'fierce') {
-                c.save();
-                c.translate(ex, ey);
-                c.rotate(angle);
-                c.strokeStyle = '#0f172a';
-                c.lineWidth = Math.max(2.2, headR * 0.15);
-                c.lineCap = 'round';
-                c.beginPath();
-                c.moveTo(eyeR * 0.52, side * eyeR * 0.9);
-                c.lineTo(eyeR * 1.0, -side * eyeR * 0.3);
-                c.stroke();
-                c.restore();
-              }
-            }
-          }
-
-          // Top head accessories (shaded + highlights)
-          if (accessory === 'crown') {
-            c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            c.translate(-headR * 0.34, 0);
-            c.rotate(Math.PI / 2);
-            const cw = headR * 1.08;
-            const ch = headR * 0.72;
-            const cGrad = c.createLinearGradient(-cw / 2, -ch, cw / 2, ch);
-            cGrad.addColorStop(0, '#fef08a');
-            cGrad.addColorStop(0.5, '#fbbf24');
-            cGrad.addColorStop(1, '#b45309');
-            c.fillStyle = cGrad;
-            c.strokeStyle = '#78350f';
-            c.lineWidth = 1.4;
-            c.beginPath();
-            c.moveTo(-cw / 2, ch * 0.35);
-            c.lineTo(-cw * 0.54, -ch * 0.52);
-            c.lineTo(-cw * 0.22, -ch * 0.04);
-            c.lineTo(0, -ch * 0.74);
-            c.lineTo(cw * 0.22, -ch * 0.04);
-            c.lineTo(cw * 0.54, -ch * 0.52);
-            c.lineTo(cw / 2, ch * 0.35);
+            c.moveTo(-wide, 0);
+            c.quadraticCurveTo(-wide * 0.18, -tall * 1.65, wide, 0);
+            c.quadraticCurveTo(wide * 0.1, tall * 1.65, -wide, 0);
             c.closePath();
+            c.fillStyle = '#12251f';
             c.fill();
-            c.stroke();
-            // Crown base band jewels
-            c.fillStyle = '#f43f5e';
+            c.save();
+            c.clip();
+            const iris = c.createRadialGradient(0.04, -0.06, 0.01, 0, 0, wide);
+            iris.addColorStop(0, colors[0]);
+            iris.addColorStop(0.55, colors[1]);
+            iris.addColorStop(1, '#713f12');
+            c.fillStyle = iris;
+            c.fillRect(-wide, -tall * 2, wide * 2, tall * 4);
+            c.fillStyle = '#111827';
             c.beginPath();
-            c.arc(0, ch * 0.08, Math.max(2.2, headR * 0.14), 0, Math.PI * 2);
+            if (eyeStyle === 'cute') c.arc(0.07, 0, tall * 0.78, 0, Math.PI * 2);
+            else c.ellipse(0.07, 0, 0.055, tall * 1.1, 0, 0, Math.PI * 2);
             c.fill();
-            c.fillStyle = '#38bdf8';
+            c.fillStyle = '#ffffff';
             c.beginPath();
-            c.arc(-cw * 0.26, ch * 0.12, Math.max(1.5, headR * 0.09), 0, Math.PI * 2);
-            c.arc(cw * 0.26, ch * 0.12, Math.max(1.5, headR * 0.09), 0, Math.PI * 2);
+            c.arc(0.12, -tall * 0.45, 0.045, 0, Math.PI * 2);
             c.fill();
             c.restore();
-          } else if (accessory === 'glasses') {
-            c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            c.strokeStyle = '#cbd5e1';
-            c.lineWidth = 1.6;
-            for (const side of [-1, 1]) {
-              const gGrad = c.createLinearGradient(headR * 0.24, side * headR * 0.44 - headR * 0.26, headR * 0.64, side * headR * 0.44 + headR * 0.26);
-              gGrad.addColorStop(0, '#1e293b');
-              gGrad.addColorStop(1, '#020617');
-              c.fillStyle = gGrad;
-              c.beginPath();
-              c.roundRect(headR * 0.28, side * headR * 0.46 - headR * 0.3, headR * 0.44, headR * 0.6, 3.5);
-              c.fill();
-              c.stroke();
-              c.fillStyle = 'rgba(255,255,255,0.38)';
-              c.fillRect(headR * 0.34, side * headR * 0.46 - headR * 0.22, headR * 0.1, headR * 0.24);
-            }
-            c.beginPath();
-            c.moveTo(headR * 0.5, -headR * 0.18);
-            c.lineTo(headR * 0.5, headR * 0.18);
+            c.strokeStyle = '#172d26';
+            c.lineWidth = 0.045;
             c.stroke();
-            c.restore();
-          } else if (accessory === 'bow') {
-            c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            c.translate(-headR * 0.38, -headR * 0.58);
-            // Cute layered bow with soft outline, folds and a shiny center gem.
-            c.lineWidth = Math.max(1.2, headR * 0.075);
-            c.strokeStyle = '#9f1239';
-            c.fillStyle = '#fb7185';
-            c.beginPath();
-            c.moveTo(0, 0);
-            c.quadraticCurveTo(-headR * 0.95, -headR * 0.95, -headR * 1.05, -headR * 0.28);
-            c.quadraticCurveTo(-headR * 0.92, headR * 0.35, 0, 0);
-            c.fill(); c.stroke();
-            c.beginPath();
-            c.moveTo(0, 0);
-            c.quadraticCurveTo(headR * 0.95, -headR * 0.95, headR * 1.05, -headR * 0.28);
-            c.quadraticCurveTo(headR * 0.92, headR * 0.35, 0, 0);
-            c.fill(); c.stroke();
-            c.fillStyle = '#fecdd3';
-            c.beginPath();
-            c.ellipse(-headR * 0.55, -headR * 0.28, headR * 0.13, headR * 0.28, -0.45, 0, Math.PI * 2);
-            c.ellipse(headR * 0.55, -headR * 0.28, headR * 0.13, headR * 0.28, 0.45, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#f43f5e';
-            c.beginPath(); c.arc(0, 0, headR * 0.2, 0, Math.PI * 2); c.fill();
-            c.strokeStyle = '#ffe4e6'; c.lineWidth = 1;
-            c.beginPath(); c.arc(-headR * 0.04, -headR * 0.05, headR * 0.075, 0, Math.PI * 2); c.stroke();
-            c.restore();
-          } else if (accessory === 'hat') {
-            c.save();
-            c.translate(hx, hy);
-            c.rotate(angle);
-            c.fillStyle = '#0f172a';
-            c.strokeStyle = '#f59e0b';
-            c.lineWidth = 1.6;
-            c.beginPath();
-            c.ellipse(-headR * 0.22, 0, headR * 0.5, headR * 0.84, 0, 0, Math.PI * 2);
-            c.fill();
-            c.stroke();
-            c.fillStyle = '#1e293b';
-            c.beginPath();
-            c.ellipse(-headR * 0.24, 0, headR * 0.34, headR * 0.5, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = '#f59e0b';
-            c.beginPath();
-            c.arc(-headR * 0.28, 0, headR * 0.2, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = 'rgba(255,255,255,0.3)';
-            c.beginPath();
-            c.arc(-headR * 0.22, -headR * 0.08, headR * 0.09, 0, Math.PI * 2);
-            c.fill();
             c.restore();
           }
+
+          // Decorations are drawn in head-relative coordinates.
+          const metal = c.createLinearGradient(-1.3, -0.8, 0.2, 0.9);
+          metal.addColorStop(0, '#fff2ae');
+          metal.addColorStop(0.42, '#eab95b');
+          metal.addColorStop(0.7, '#aa6d26');
+          metal.addColorStop(1, '#ffe29a');
+          c.lineJoin = 'round';
+          c.lineCap = 'round';
+          if (accessory === 'crown') {
+            c.beginPath();
+            c.moveTo(-0.49, -0.61);
+            c.quadraticCurveTo(-0.7, -0.48, -1.12, -0.65);
+            c.lineTo(-0.94, -0.26);
+            c.lineTo(-1.32, 0);
+            c.lineTo(-0.94, 0.26);
+            c.lineTo(-1.12, 0.65);
+            c.quadraticCurveTo(-0.7, 0.48, -0.49, 0.61);
+            c.closePath();
+            c.fillStyle = metal;
+            c.fill();
+            c.strokeStyle = '#70451d';
+            c.lineWidth = 0.045;
+            c.stroke();
+            c.fillStyle = '#10b981';
+            c.beginPath();
+            c.moveTo(-0.8, -0.19); c.lineTo(-0.97, 0);
+            c.lineTo(-0.8, 0.19); c.lineTo(-0.64, 0); c.closePath();
+            c.fill();
+          } else if (accessory === 'horns') {
+            for (const side of [-1, 1]) {
+              c.beginPath();
+              c.moveTo(-0.18, side * 0.7);
+              c.quadraticCurveTo(-0.7, side * 1.23, -1.2, side * 1.13);
+              c.quadraticCurveTo(-0.79, side * 0.94, -0.8, side * 0.52);
+              c.closePath();
+              c.fillStyle = skin.headColor;
+              c.fill();
+              c.strokeStyle = metal;
+              c.lineWidth = 0.085;
+              c.stroke();
+            }
+          } else if (accessory === 'glasses') {
+            for (const side of [-1, 1]) {
+              c.beginPath();
+              c.ellipse(0.39, side * 0.53, 0.37, 0.28, 0, 0, Math.PI * 2);
+              c.fillStyle = 'rgba(56,189,248,0.22)';
+              c.fill();
+              c.strokeStyle = metal;
+              c.lineWidth = 0.055;
+              c.stroke();
+            }
+            c.beginPath();
+            c.moveTo(0.39, -0.25); c.quadraticCurveTo(0.5, 0, 0.39, 0.25);
+            c.strokeStyle = metal; c.lineWidth = 0.045; c.stroke();
+          } else if (accessory === 'hat' || accessory === 'bow') {
+            const x = accessory === 'hat' ? -0.57 : -0.22;
+            const size = accessory === 'hat' ? 0.29 : 0.22;
+            c.beginPath();
+            c.moveTo(x + size, 0); c.lineTo(x, -size * 0.72);
+            c.lineTo(x - size, 0); c.lineTo(x, size * 0.72); c.closePath();
+            c.fillStyle = metal; c.fill();
+            c.beginPath();
+            c.moveTo(x + size * 0.62, 0); c.lineTo(x, -size * 0.47);
+            c.lineTo(x - size * 0.62, 0); c.lineTo(x, size * 0.47); c.closePath();
+            c.fillStyle = accessory === 'hat' ? '#38bdf8' : '#f472b6';
+            c.fill();
+          }
+          c.restore();
         }
+
 
         // === LOBBY SKIN SWATCH SVG ===
         function buildSkinSvg(skin) {
@@ -2962,10 +2826,13 @@
         // Live animated preview inside lobby card
         function renderPreviewCanvas(time) {
           if (viewState !== 'TITLE_MENU') return;
-          const w = previewCanvas.width;
-          const h = previewCanvas.height;
+          const w = 480;
+          const h = 124;
           const theme = getArenaTheme();
-          pCtx.clearRect(0, 0, w, h);
+          pCtx.setTransform(1, 0, 0, 1, 0, 0);
+          pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+          pCtx.translate(0, previewCanvas.height);
+          pCtx.rotate(-Math.PI / 2);
           pCtx.fillStyle = theme.floor;
           pCtx.fillRect(0, 0, w, h);
 
@@ -3615,6 +3482,7 @@
           playerSnake.y = Math.sin(sharedSpawnAngle) * sharedSpawnDistance;
           playerSnake.angle = sharedSpawnAngle;
           playerSnake.targetAngle = sharedSpawnAngle;
+          delete playerSnake.spinePath;
           playerSnake.history = Array.from({ length: scoreToSegmentCount(playerSnake.score) }, (_, i) => ({
             x: playerSnake.x - Math.cos(sharedSpawnAngle) * i * SEGMENT_SPACING,
             y: playerSnake.y - Math.sin(sharedSpawnAngle) * i * SEGMENT_SPACING,
@@ -3823,34 +3691,49 @@
         // === ROCK-SOLID SPINE CONSTRAINT (FIXES HEAD DETACHMENT 100%) ===
         function updateSnakeSpine(s) {
           const hist = s.history;
-          // Anchor head strictly at exact head coordinates
-          hist[0].x = s.x;
-          hist[0].y = s.y;
-
-          // Pull every following segment to maintain exact uniform SEGMENT_SPACING
-          for (let i = 1; i < hist.length; i++) {
-            const prev = hist[i - 1];
-            const cur = hist[i];
-            const dx = cur.x - prev.x;
-            const dy = cur.y - prev.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist > 0.0001) {
-              cur.x = prev.x + (dx / dist) * SEGMENT_SPACING;
-              cur.y = prev.y + (dy / dist) * SEGMENT_SPACING;
+          if (!hist.length) return;
+          const desired = scoreToSegmentCount(s.score);
+          // Keep the head's traveled path so every body segment follows the same turns.
+          if (!s.spinePath) s.spinePath = hist.map(p => ({ x: p.x, y: p.y }));
+          const path = s.spinePath;
+          const head = path[0];
+          if (Math.hypot(s.x - head.x, s.y - head.y) > 0.0001) {
+            path.unshift({ x: s.x, y: s.y });
+          }
+          hist.length = desired;
+          hist[0] = { x: s.x, y: s.y };
+          let edge = 0;
+          let traversed = 0;
+          let lastX = -Math.cos(s.angle);
+          let lastY = -Math.sin(s.angle);
+          for (let i = 1; i < desired; i++) {
+            const distance = i * SEGMENT_SPACING;
+            while (edge + 1 < path.length) {
+              const a = path[edge];
+              const b = path[edge + 1];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const length = Math.hypot(dx, dy);
+              if (length > 0.0001) {
+                lastX = dx / length;
+                lastY = dy / length;
+              }
+              if (length > 0.0001 && traversed + length >= distance) {
+                const offset = distance - traversed;
+                hist[i] = { x: a.x + lastX * offset, y: a.y + lastY * offset };
+                break;
+              }
+              traversed += length;
+              edge++;
+            }
+            if (edge + 1 >= path.length) {
+              const tail = path[path.length - 1];
+              const offset = distance - traversed;
+              hist[i] = { x: tail.x + lastX * offset, y: tail.y + lastY * offset };
             }
           }
-
-          // Smoothly grow or shrink segment count while staying attached to the tail
-          const desired = scoreToSegmentCount(s.score);
-          while (hist.length < desired) {
-            const last = hist[hist.length - 1];
-            hist.push({ x: last.x, y: last.y });
-          }
-          while (hist.length > desired) {
-            hist.pop();
-          }
+          // Retain the path through the tail, including its next interpolation point.
+          if (edge + 2 < path.length) path.length = edge + 2;
         }
-
         // === SIMULATION UPDATE ===
         function updateSimulation(dt) {
           const now = Date.now();
