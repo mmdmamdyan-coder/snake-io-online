@@ -1396,6 +1396,11 @@
         #hud .hud-stats-wrap, #hud .leaderboard, .in-eitaa #hud .hud-stats-wrap, .in-eitaa #hud .leaderboard { top:var(--mobile-host-gap); }
         #lobbyForm { max-height:100%; overflow-y:auto; }
       }
+      @media (orientation: landscape) and (max-height: 600px) {
+        :root:not(.eitaa-fullscreen), .in-eitaa:not(.eitaa-fullscreen) {
+          --mobile-host-gap: max(8px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+        }
+      }
 </style>
   </head>
   <body>
