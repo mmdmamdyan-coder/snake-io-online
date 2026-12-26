@@ -210,7 +210,7 @@ export class Leaderboard extends DurableObject<Env> {
 
   private topRecords(): Array<{ name: string; score: number }> {
     return this.ctx.storage.sql.exec(
-      "SELECT name, score FROM scores ORDER BY score DESC, updated_at ASC LIMIT 30"
+      "SELECT name, MAX(score) AS score FROM scores GROUP BY name COLLATE NOCASE ORDER BY score DESC, name COLLATE NOCASE ASC LIMIT 30"
     ).toArray() as Array<{ name: string; score: number }>;
   }
 }
