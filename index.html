@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
+    <script async src="https://developer.eitaa.com/eitaa-web-app.js" onload="window.dispatchEvent(new Event('eitaa-sdk-loaded'))"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>مارپیچ — بازی مار</title>
     <meta name="description" content="بازی مارپیچ در یک فایل HTML مستقل با کاستوم‌سازی پیشرفته مار و میدان، افکت‌های صوتی سرعت، نقشه کوچک، جدول برترین‌ها و کنترل روان موبایل و دسکتاپ." />
@@ -1320,6 +1321,22 @@
         #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { width:100%; max-width:100%; }
       }
       .fullscreen-btn[hidden] { display:none !important; }
+      .eitaa-close[hidden] { display:none !important; }
+      .in-eitaa {
+        --safe-top: max(env(safe-area-inset-top, 0px), var(--eitaa-safe-top, 0px));
+        --safe-right: max(env(safe-area-inset-right, 0px), var(--eitaa-safe-right, 0px));
+        --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--eitaa-safe-bottom, 0px));
+        --safe-left: max(env(safe-area-inset-left, 0px), var(--eitaa-safe-left, 0px));
+      }
+      .in-eitaa .top-bar { padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left)); }
+      .in-eitaa .overlay { padding-left:max(8px, var(--safe-left)); padding-right:max(8px, var(--safe-right)); padding-bottom:max(8px, var(--safe-bottom)); }
+      .in-eitaa #hud .hud-stats-wrap { top:max(8px, var(--safe-top)); left:max(8px, var(--safe-left)); }
+      .in-eitaa #hud .leaderboard { top:max(8px, var(--safe-top)); right:max(8px, var(--safe-right)); }
+      .in-eitaa #touchControls.visible { bottom:max(12px, var(--safe-bottom)); padding-left:max(14px, var(--safe-left)); padding-right:max(14px, var(--safe-right)); }
+      .in-eitaa .btn-primary { background:var(--eitaa-button, var(--accent)); color:var(--eitaa-button-text, #052e25); }
+      .in-eitaa[data-eitaa-scheme="light"] .top-bar { background:var(--eitaa-bg, #f8fafc); }
+      .in-eitaa[data-eitaa-scheme="light"] .top-bar .brand-row,
+      .in-eitaa[data-eitaa-scheme="light"] .top-bar .wordmark { color:var(--eitaa-text, #0f172a); }
     </style>
   </head>
   <body>
@@ -1341,6 +1358,7 @@
           <span id="lobbyCount" class="tabular">۳۲ مار در میدان</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button id="eitaaCloseBtn" type="button" class="icon-btn eitaa-close" hidden aria-label="بستن برنامک ایتا" title="بستن برنامک ایتا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button>
           <button id="lobbyMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button>
           <button id="lobbySoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button>
@@ -4769,12 +4787,58 @@
         function updateMobileOrientation() {
           rotateOverlay.classList.remove('active');
         }
+        let eitaaDisplayApp = null;
+        function syncEitaaDisplay() {
+          const app = eitaaDisplayApp;
+          if (!app) return;
+          const root = document.documentElement;
+          const theme = app.themeParams || {};
+          const colors = {
+            '--eitaa-bg': theme.bg_color,
+            '--eitaa-text': theme.text_color,
+            '--eitaa-button': theme.button_color,
+            '--eitaa-button-text': theme.button_text_color
+          };
+          for (const [name, value] of Object.entries(colors)) {
+            if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) root.style.setProperty(name, value);
+            else root.style.removeProperty(name);
+          }
+          for (const side of ['top', 'right', 'bottom', 'left']) {
+            const values = [app.safeAreaInset?.[side], app.contentSafeAreaInset?.[side]]
+              .filter(value => Number.isFinite(value) && value >= 0);
+            root.style.setProperty('--eitaa-safe-' + side, Math.max(0, ...values) + 'px');
+          }
+          root.dataset.eitaaScheme = app.colorScheme || 'dark';
+          syncFullscreenButtons();
+          resize();
+        }
+        function initEitaaDisplay() {
+          const app = window.Eitaa?.WebApp;
+          if (eitaaDisplayApp || !app || !app.platform || app.platform === 'unknown') return;
+          eitaaDisplayApp = app;
+          document.documentElement.classList.add('in-eitaa');
+          const close = document.getElementById('eitaaCloseBtn');
+          close.hidden = false;
+          close.addEventListener('click', () => {
+            if (typeof app.close === 'function') app.close();
+          });
+          syncEitaaDisplay();
+          if (typeof app.onEvent === 'function') {
+            for (const event of ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged']) {
+              try { app.onEvent(event, syncEitaaDisplay); } catch { /* Older SDK versions may omit events. */ }
+            }
+            try { app.onEvent('viewportChanged', resize); } catch { /* Optional event. */ }
+          }
+          try { if (typeof app.expand === 'function') app.expand(); } catch { /* Optional display feature. */ }
+          try { if (typeof app.ready === 'function') app.ready(); } catch { /* Keep the browser version usable. */ }
+        }
+
         function fullscreenElement() {
-          return document.fullscreenElement || document.webkitFullscreenElement || null;
+          return document.fullscreenElement || document.webkitFullscreenElement || (eitaaDisplayApp?.isFullscreen ? eitaaDisplayApp : null);
         }
         function syncFullscreenButtons() {
           const active = Boolean(fullscreenElement());
-          const supported = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+          const supported = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || eitaaDisplayApp?.requestFullscreen);
           const icon = active
             ? '<path d="M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6"/>'
             : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/>';
@@ -4786,6 +4850,10 @@
           }
         }
         async function enterGameFullscreen() {
+          if (eitaaDisplayApp && typeof eitaaDisplayApp.requestFullscreen === 'function') {
+            try { eitaaDisplayApp.requestFullscreen(); } catch { if (typeof eitaaDisplayApp.expand === 'function') eitaaDisplayApp.expand(); }
+            return;
+          }
           const root = document.documentElement;
           if (fullscreenElement()) return;
           const request = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -4795,6 +4863,7 @@
         }
         async function toggleFullscreen() {
           if (!fullscreenElement()) return enterGameFullscreen();
+          if (eitaaDisplayApp?.isFullscreen && typeof eitaaDisplayApp.exitFullscreen === 'function') { eitaaDisplayApp.exitFullscreen(); return; }
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (exit) {
             try { await exit.call(document); } catch { /* Keep the current display mode. */ }
@@ -4912,6 +4981,9 @@
         hudSoundBtn.addEventListener('click', () => { sound.toggle(); hudSoundBtn.blur(); });
         lobbyMusicBtn.addEventListener('click', () => { sound.toggleMusic(); lobbyMusicBtn.blur(); });
         hudMusicBtn.addEventListener('click', () => { sound.toggleMusic(); hudMusicBtn.blur(); });
+
+        window.addEventListener('eitaa-sdk-loaded', initEitaaDisplay);
+        initEitaaDisplay();
 
         // === BOOT ===
         playerNameInput.value = playerName;
