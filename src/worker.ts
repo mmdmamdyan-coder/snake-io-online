@@ -184,6 +184,22 @@ export class Leaderboard extends DurableObject<Env> {
     this.ctx.storage.sql.exec(
       "CREATE TABLE IF NOT EXISTS scores (player_id TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
     );
+    // Keep a permanent best score for every username, even if the same
+    // player later changes their display name or uses another device.
+    this.ctx.storage.sql.exec(
+      "CREATE TABLE IF NOT EXISTS username_scores (name_key TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
+    );
+    const oldRecords = this.ctx.storage.sql.exec(
+      "SELECT name, MAX(score) AS score, MAX(updated_at) AS updated_at FROM scores GROUP BY name COLLATE NOCASE"
+    ).toArray() as Array<{ name: string; score: number; updated_at: number }>;
+    for (const record of oldRecords) {
+      const key = record.name.trim().toLocaleLowerCase();
+      if (!key) continue;
+      this.ctx.storage.sql.exec(
+        "INSERT INTO username_scores (name_key, name, score, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(name_key) DO UPDATE SET score = MAX(username_scores.score, excluded.score), updated_at = MAX(username_scores.updated_at, excluded.updated_at)",
+        key, record.name, record.score, record.updated_at
+      );
+    }
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -198,9 +214,12 @@ export class Leaderboard extends DurableObject<Env> {
       const score = typeof body.score === "number" && Number.isSafeInteger(body.score) ? body.score : 0;
       if (!playerId || !name || score < 1 || score > 1000000) return Response.json({ error: "Invalid score data" }, { status: 400, headers: cors });
       const now = Date.now();
+      // Store scores by username, not by device/player ID. A username's
+      // previous best is retained and can only increase.
+      const nameKey = name.toLocaleLowerCase();
       this.ctx.storage.sql.exec(
-        "INSERT INTO scores (player_id, name, score, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(player_id) DO UPDATE SET name = excluded.name, score = MAX(scores.score, excluded.score), updated_at = excluded.updated_at",
-        playerId, name, score, now
+        "INSERT INTO username_scores (name_key, name, score, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(name_key) DO UPDATE SET score = MAX(username_scores.score, excluded.score), updated_at = CASE WHEN excluded.score > username_scores.score THEN excluded.updated_at ELSE username_scores.updated_at END",
+        nameKey, name, score, now
       );
       return Response.json({ ok: true, records: this.topRecords() }, { headers: cors });
     } catch {
@@ -210,7 +229,7 @@ export class Leaderboard extends DurableObject<Env> {
 
   private topRecords(): Array<{ name: string; score: number }> {
     return this.ctx.storage.sql.exec(
-      "SELECT name, MAX(score) AS score FROM scores GROUP BY name COLLATE NOCASE ORDER BY score DESC, name COLLATE NOCASE ASC LIMIT 30"
+      "SELECT name, score FROM username_scores ORDER BY score DESC, name COLLATE NOCASE ASC LIMIT 30"
     ).toArray() as Array<{ name: string; score: number }>;
   }
 }
