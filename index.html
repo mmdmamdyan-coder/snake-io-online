@@ -1595,7 +1595,25 @@
         #lobbyForm.lobby-menu-ready .steering-choice { grid-row:6; }
       }
 </style>
-  </head>
+  <style>
+#settingsDialog { width:min(340px,90vw); border:1px solid #334155; border-radius:18px; background:#111b2b; color:#f1f5f9; padding:16px; }
+#settingsDialog::backdrop { background:rgba(2,6,23,.65); }
+.settings-head,.settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.settings-head { margin-bottom:12px; font-size:18px; }
+.settings-row { padding:8px 0; border-top:1px solid #334155; }
+#settingsClose { border:0; border-radius:8px; background:#263449; color:white; font-size:22px; width:36px; height:36px; }
+#settingsDialog .steering-choice { display:flex; justify-content:space-between; align-items:center; padding:10px 0; color:#cbd5e1; }
+.settings-open { font-size:22px; }
+</style><style>
+html:not(.touch-device) .orientation-btn,
+html:not(.touch-device) #settingsDialog .steering-choice { display:none !important; }
+</style>
+<script>
+const touchControlsAvailable = window.matchMedia('(pointer: coarse)').matches ||
+  (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+document.documentElement.classList.toggle('touch-device', touchControlsAvailable);
+</script>
+</head>
   <body>
     <canvas id="gameCanvas"></canvas>
     <div id="rotateOverlay" aria-live="polite">
@@ -1616,9 +1634,9 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button id="eitaaCloseBtn" type="button" class="icon-btn eitaa-close" hidden aria-label="بستن برنامک ایتا" title="بستن برنامک ایتا"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button>
-          <button id="lobbyMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button>
-          <button id="lobbySoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button>
+          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button><button type="button" class="icon-btn orientation-btn" aria-label="چرخش صفحه" title="چرخش صفحه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(45 12 12)"/><path d="M3 9V5h4M21 15v4h-4"/></svg></button>
+          
+          <button type="button" class="icon-btn settings-open" aria-label="تنظیمات" title="تنظیمات">⚙</button>
         </div>
       </div>
 
@@ -1637,9 +1655,7 @@
           
         </div>
         <div id="previewHome"></div>
-        <label class="steering-choice">کنترل حرکت
-          <select id="steeringMode"><option value="joystick">جوی‌استیک</option><option value="drag">کشیدن انگشت</option></select>
-        </label>
+        
         <div class="hero-title">
           <h1 class="game-logo"><img class="game-logo-image" src="marpich-logo-transparent.png" alt="مارپیچ" /></h1>        <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
           <div id="lobbyBest" class="best-line tabular hidden"></div>
@@ -1767,9 +1783,9 @@
         </div>
 
         <div class="hud-actions">
-          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button>
-          <button id="hudMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button>
-          <button id="hudSoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button>
+          <button type="button" class="icon-btn fullscreen-btn" aria-label="نمایش تمام‌صفحه"></button><button type="button" class="icon-btn orientation-btn" aria-label="چرخش صفحه" title="چرخش صفحه"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(45 12 12)"/><path d="M3 9V5h4M21 15v4h-4"/></svg></button>
+          
+          <button type="button" class="icon-btn settings-open" aria-label="تنظیمات" title="تنظیمات">⚙</button>
           <button id="hudExitBtn" type="button" class="icon-btn" aria-label="بازگشت به منو">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -1841,7 +1857,20 @@
       </div>
     </div>
 
-    <script>
+    <dialog id="settingsDialog" dir="rtl">
+  <div class="settings-head"><strong>تنظیمات</strong><button type="button" id="settingsClose" aria-label="بستن">×</button></div>
+  <div class="settings-row"><span>صدای بازی</span><button id="lobbySoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button></div>
+  <div class="settings-row"><span>موسیقی</span><button id="lobbyMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button></div>
+  <label class="steering-choice">کنترل حرکت
+          <select id="steeringMode"><option value="joystick">جوی‌استیک</option><option value="drag">کشیدن انگشت</option></select>
+        </label>
+  <div hidden><button id="hudSoundBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت صدا"></button><button id="hudMusicBtn" type="button" class="icon-btn" aria-label="تغییر وضعیت آهنگ"></button></div>
+</dialog>
+<script>
+document.querySelectorAll('.settings-open').forEach(button => button.addEventListener('click', () => document.getElementById('settingsDialog').showModal()));
+document.getElementById('settingsClose').addEventListener('click', () => document.getElementById('settingsDialog').close());
+</script>
+<script>
       (() => {
         'use strict';
 
@@ -2149,142 +2178,34 @@
           },
           startMusic() {
             if (this.musicTimer || !this.ctx || !this.musicGain) return;
-            // Drift-free 128 BPM lookahead Web Audio scheduler (A minor -> F -> C -> G)
-            const stepDur = 60 / 128 / 4; // 16th note (~0.1172s)
-            this.nextNoteTime = Math.max(this.ctx.currentTime + 0.02, this.nextNoteTime || 0);
-
-            const bassSeq = [
-              110, 110, 0, 110, 110, 0, 130.8, 110, 110, 110, 0, 110, 146.8, 130.8, 110, 0,
-              87.3, 87.3, 0, 87.3, 87.3, 0, 110, 87.3, 87.3, 87.3, 0, 87.3, 130.8, 110, 98, 0,
-              130.8, 130.8, 0, 130.8, 130.8, 0, 164.8, 130.8, 130.8, 130.8, 0, 130.8, 196, 164.8, 130.8, 0,
-              98, 98, 0, 98, 98, 0, 123.5, 98, 98, 98, 0, 123.5, 146.8, 123.5, 110, 0,
-            ];
-            const arpSeq = [
-              440, 523.25, 659.25, 523.25, 440, 659.25, 880, 659.25, 440, 523.25, 659.25, 523.25, 783.99, 659.25, 523.25, 0,
-              349.23, 440, 523.25, 440, 349.23, 523.25, 698.46, 523.25, 349.23, 440, 523.25, 659.25, 523.25, 440, 0, 392,
-              523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 1046.5, 783.99, 523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 0,
-              392, 493.88, 587.33, 493.88, 392, 587.33, 783.99, 587.33, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 440, 0,
-            ];
-
-            const scheduleStep = (step, now) => {
-              if (!this.musicEnabled || !this.ctx || !this.musicGain) return;
-              const boostEnergy = this.boostActive && viewState === 'PLAYING';
-
-              // Punchy kick on every beat (0,4,8,12)
-              if (step % 4 === 0) {
-                const k = this.ctx.createOscillator();
-                const kg = this.ctx.createGain();
-                k.type = 'sine';
-                k.frequency.setValueAtTime(boostEnergy ? 158 : 145, now);
-                k.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-                kg.gain.setValueAtTime(boostEnergy ? 0.36 : 0.32, now);
-                kg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                k.connect(kg);
-                kg.connect(this.musicGain);
-                k.start(now);
-                k.stop(now + 0.16);
-              }
-
-              // Crisp snare / clap on beats 2 and 4 (step 4, 12)
-              if (step % 8 === 4 && this.noiseBuffer) {
-                const sn = this.ctx.createBufferSource();
-                sn.buffer = this.noiseBuffer;
-                const hp = this.ctx.createBiquadFilter();
-                hp.type = 'highpass';
-                hp.frequency.value = 1400;
-                const sg = this.ctx.createGain();
-                sg.gain.setValueAtTime(boostEnergy ? 0.15 : 0.12, now);
-                sg.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-                sn.connect(hp);
-                hp.connect(sg);
-                sg.connect(this.musicGain);
-                sn.start(now);
-                sn.stop(now + 0.09);
-              }
-
-              // Offbeat sparkling hi-hat shuffle (stays crisp and faster feeling during boost)
-              if (step % 2 === 1 && this.noiseBuffer) {
-                const hh = this.ctx.createBufferSource();
-                hh.buffer = this.noiseBuffer;
-                const hp = this.ctx.createBiquadFilter();
-                hp.type = 'highpass';
-                hp.frequency.value = 5400;
-                const hg = this.ctx.createGain();
-                const hhVol = (step % 4 === 3 ? 0.075 : 0.04) * (boostEnergy ? 1.25 : 1);
-                hg.gain.setValueAtTime(hhVol, now);
-                hg.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-                hh.connect(hp);
-                hp.connect(hg);
-                hg.connect(this.musicGain);
-                hh.start(now);
-                hh.stop(now + 0.04);
-              }
-
-              // Groovy synth bassline (always in key; opens filter brightly during boost!)
-              const bf = bassSeq[step];
-              if (bf > 0) {
-                const bo = this.ctx.createOscillator();
-                const bflt = this.ctx.createBiquadFilter();
-                const bg = this.ctx.createGain();
-                bo.type = 'sawtooth';
-                bo.frequency.setValueAtTime(bf, now);
-                bflt.type = 'lowpass';
-                bflt.frequency.setValueAtTime(boostEnergy ? 680 : 420, now);
-                bflt.frequency.exponentialRampToValueAtTime(boostEnergy ? 260 : 190, now + 0.11);
-                bg.gain.setValueAtTime(boostEnergy ? 0.22 : 0.19, now);
-                bg.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
-                bo.connect(bflt);
-                bflt.connect(bg);
-                bg.connect(this.musicGain);
-                bo.start(now);
-                bo.stop(now + 0.12);
-              }
-
-              // Bright energetic lead arpeggio (stays in tune; adds subtle octave sparkle when boosting!)
-              const af = arpSeq[step];
-              if (af > 0 && (viewState === 'PLAYING' || step % 2 === 0)) {
-                const ao = this.ctx.createOscillator();
-                const ag = this.ctx.createGain();
-                ao.type = viewState === 'PLAYING' ? 'triangle' : 'sine';
-                ao.frequency.setValueAtTime(af, now);
-                const vol = viewState === 'PLAYING' ? (boostEnergy ? 0.16 : 0.12) : 0.075;
-                ag.gain.setValueAtTime(vol, now);
-                ag.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                ao.connect(ag);
-                ag.connect(this.musicGain);
-                ao.start(now);
-                ao.stop(now + 0.11);
-
-                if (boostEnergy && step % 4 === 0) {
-                  const sp = this.ctx.createOscillator();
-                  const sg2 = this.ctx.createGain();
-                  sp.type = 'sine';
-                  sp.frequency.setValueAtTime(af * 2, now);
-                  sg2.gain.setValueAtTime(0.055, now);
-                  sg2.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-                  sp.connect(sg2);
-                  sg2.connect(this.musicGain);
-                  sp.start(now);
-                  sp.stop(now + 0.1);
-                }
-              }
+            const beat = 60 / 96, stepDuration = beat / 2;
+            const chords = [[48,55,59,64],[45,52,55,60],[41,48,55,57],[43,50,57,59]];
+            const melody = [0,2,3,-1,2,-1,1,-1, 0,-1,2,3,-1,2,1,-1, 0,1,-1,2,3,-1,2,-1, 1,-1,2,-1,1,0,-1,-1];
+            const voice = (note, time, duration, volume, type, cutoff) => {
+              const ctx = this.ctx, osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+              osc.type = type; osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+              filter.type = "lowpass"; filter.frequency.value = cutoff;
+              gain.gain.setValueAtTime(0.0001, time);
+              gain.gain.exponentialRampToValueAtTime(volume, time + Math.min(0.09, duration / 3));
+              gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.musicGain);
+              osc.onended = () => { osc.disconnect(); filter.disconnect(); gain.disconnect(); };
+              osc.start(time); osc.stop(time + duration + 0.02);
             };
-
+            this.nextNoteTime = this.ctx.currentTime + 0.06;
             const scheduler = () => {
-              if (!this.musicEnabled || !this.ctx || !this.musicGain) return;
-              if (this.ctx.state !== 'running') return;
-              const cur = this.ctx.currentTime;
-              // Recover cleanly after tab backgrounding or frame hitches
-              if (this.nextNoteTime < cur - 0.1) {
-                this.nextNoteTime = cur + 0.02;
-              }
-              while (this.nextNoteTime < cur + 0.12) {
-                scheduleStep(this.musicStep % 64, this.nextNoteTime);
-                this.musicStep = (this.musicStep + 1) % 64;
-                this.nextNoteTime += stepDur;
+              if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running" || document.hidden) return;
+              const now = this.ctx.currentTime;
+              if (this.nextNoteTime < now + 0.015) this.nextNoteTime = now + 0.05;
+              while (this.nextNoteTime < now + 0.35) {
+                const step = this.musicStep % 32, chord = chords[Math.floor(step / 8)], t = this.nextNoteTime;
+                if (step % 4 === 0) voice(chord[0], t, beat * 1.65, 0.12, "sine", 450);
+                if (step % 8 === 0) for (const n of chord.slice(1)) voice(n, t, beat * 3.8, 0.025, "triangle", 850);
+                if (melody[step] >= 0) voice(chord[melody[step]] + 12, t, beat * 0.85, 0.065, "sine", 1800);
+                this.musicStep = (step + 1) % 32; this.nextNoteTime += stepDuration;
               }
             };
-            this.musicTimer = setInterval(scheduler, 25);
+            scheduler(); this.musicTimer = setInterval(scheduler, 50);
           },
           setBoosting(active) {
             if (!this.enabled || !this.ctx || this.ctx.state !== 'running') {
@@ -5162,6 +5083,29 @@
           }
         }
 
+        let landscapeLocked = false;
+        async function toggleLandscape() {
+          const buttons = document.querySelectorAll('.orientation-btn');
+          try {
+            if (landscapeLocked && screen.orientation?.unlock) {
+              screen.orientation.unlock(); landscapeLocked = false;
+            } else {
+              if (!screen.orientation?.lock) throw new Error('Unsupported');
+              if (!fullscreenElement()) await enterGameFullscreen();
+              await screen.orientation.lock('landscape');
+              landscapeLocked = true;
+            }
+            buttons.forEach(b => b.setAttribute('aria-pressed', String(landscapeLocked)));
+          } catch {
+            const hint = document.getElementById('orientationHint');
+            hint.hidden = false;
+            clearTimeout(hint._timer); hint._timer = setTimeout(() => { hint.hidden = true; }, 3500);
+          }
+        }
+        document.querySelectorAll('.orientation-btn').forEach(b => b.addEventListener('click', toggleLandscape));
+        document.addEventListener('fullscreenchange', () => {
+          if (!fullscreenElement()) { landscapeLocked = false; document.querySelectorAll('.orientation-btn').forEach(b => b.setAttribute('aria-pressed','false')); }
+        });
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', () => setTimeout(resize, 180));
         if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
@@ -5346,5 +5290,5 @@
         requestAnimationFrame(loop);
       })();
     </script>
-  </body>
+  <div id="orientationHint" hidden role="status" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;background:#111b2b;color:white;padding:10px 16px;border-radius:12px;direction:rtl">برای حالت افقی، گوشی را بچرخانید و چرخش خودکار را فعال کنید.</div></body>
 </html>
