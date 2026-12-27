@@ -1531,6 +1531,19 @@
         #lobbyForm.lobby-menu-ready > .btn-primary { min-height:44px; }
         #lobbyForm.lobby-menu-ready > .rank-below-start { min-height:40px; }
       }
+      @media (orientation:landscape) and (max-height:600px) {
+        .in-eitaa.eitaa-fullscreen, :root:fullscreen, :root:-webkit-full-screen {
+          --landscape-full-top:max(40px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+        }
+        .in-eitaa.eitaa-fullscreen .top-bar,
+        :root:fullscreen .top-bar, :root:-webkit-full-screen .top-bar {
+          top:var(--landscape-full-top); padding-top:4px;
+        }
+        .in-eitaa.eitaa-fullscreen #lobbyOverlay:not(.hidden),
+        :root:fullscreen #lobbyOverlay:not(.hidden), :root:-webkit-full-screen #lobbyOverlay:not(.hidden) {
+          padding-top:calc(var(--landscape-full-top) + 52px);
+        }
+      }
 </style>
   </head>
   <body>
