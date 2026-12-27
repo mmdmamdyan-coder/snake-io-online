@@ -1550,6 +1550,38 @@
           padding:4px max(150px, 15vw, var(--safe-right, 0px)) 4px max(150px, 15vw, var(--safe-left, 0px));
         }
       }
+      @media (orientation:landscape) and (max-height:600px) {
+        #lobbyOverlay:not(.hidden) {
+          align-items:center; justify-content:center;
+          padding-bottom:max(6px, env(safe-area-inset-bottom, 0px));
+        }
+        #lobbyForm.lobby-menu-ready, #lobbyForm.lobby-custom-screen {
+          box-sizing:border-box; max-height:100%; min-height:0;
+          margin:0 auto; overflow-y:auto; overscroll-behavior:contain;
+        }
+        #lobbyForm.lobby-menu-ready {
+          width:min(940px,96vw); padding:6px 12px; gap:5px 12px;
+          grid-template-rows:auto auto auto auto; align-content:center;
+        }
+        #lobbyForm.lobby-menu-ready .lobby-menu-actions { padding:0 0 4px; }
+        #lobbyForm.lobby-menu-ready .lobby-menu-btn { min-height:32px; padding:4px 10px; }
+        #lobbyForm.lobby-menu-ready .game-logo-image { width:130px; max-height:65px; object-fit:contain; }
+        #lobbyForm.lobby-menu-ready .hero-title p { margin:2px 0; font-size:11px; }
+        #lobbyForm.lobby-menu-ready .best-line { margin:2px 0; font-size:11px; }
+        #lobbyForm.lobby-menu-ready > .btn-primary,
+        #lobbyForm.lobby-menu-ready > .rank-below-start { min-height:36px; padding:6px 10px; font-size:14px; }
+        #lobbyForm.lobby-menu-ready .preview-box { padding:6px 10px; gap:4px; }
+        #lobbyForm.lobby-menu-ready #previewCanvas { max-height:85px; object-fit:contain; }
+        #lobbyForm.lobby-custom-screen { padding:6px 10px; gap:5px; }
+        #lobbyForm.lobby-custom-screen .lobby-back-btn { min-height:32px; padding:4px 10px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side { padding:3px 8px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas { max-height:52px; width:min(48%,200px); }
+        #lobbyForm.lobby-custom-screen .tab-btn { min-height:34px; padding:4px 8px; }
+        #lobbyForm.lobby-custom-screen .tab-panel { padding:5px; }
+        #lobbyForm.lobby-custom-screen .skin-btn { min-height:38px; padding:4px; }
+        #lobbyForm.lobby-custom-screen #tabStyle .choice-btn { min-height:34px; padding:4px 8px; }
+        #lobbyForm.lobby-custom-screen .custom-colors-row { margin-top:4px; padding:4px; }
+      }
 </style>
   </head>
   <body>
