@@ -1544,6 +1544,12 @@
           padding-top:calc(var(--landscape-full-top) + 52px);
         }
       }
+      @media (orientation:landscape) and (max-height:600px) {
+        .in-eitaa.eitaa-fullscreen .top-bar {
+          top:max(40px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+          padding:4px max(150px, 15vw, var(--safe-right, 0px)) 4px max(150px, 15vw, var(--safe-left, 0px));
+        }
+      }
 </style>
   </head>
   <body>
