@@ -1491,6 +1491,13 @@
         #lobbyForm.lobby-menu-ready #previewCanvas { max-height:105px; }
         #lobbyForm.lobby-custom-screen .custom-preview-side { min-height:0; }
       }
+      @media (max-width: 700px), (pointer:coarse) and (max-height:600px) {
+        .in-eitaa.eitaa-fullscreen #hud .hud-stats-wrap,
+        :root:fullscreen #hud .hud-stats-wrap,
+        :root:-webkit-full-screen #hud .hud-stats-wrap {
+          top:max(28px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
+        }
+      }
 </style>
   </head>
   <body>
@@ -3420,7 +3427,7 @@
 
         // === WORLD SETUP & ENTITIES ===
         function spawnAmbientFood() {
-          const r = Math.pow(Math.random(), 0.58) * (ARENA_RADIUS - 70);
+          const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 260);
           const a = Math.random() * Math.PI * 2;
           const isBig = Math.random() < 0.20;
           foods.push({
@@ -3984,7 +3991,7 @@
           }
 
           if (bot.botTimer <= 0) {
-            bot.botTimer = 0.25 + Math.random() * 0.35;
+            bot.botTimer = 0.55 + Math.random() * 0.55;
             let bestVal = -1;
             let tx = bot.botTx;
             let ty = bot.botTy;
@@ -4020,7 +4027,7 @@
               bot.botTx = tx;
               bot.botTy = ty;
               bot.targetAngle = Math.atan2(ty - bot.y, tx - bot.x);
-              if (bestVal > 0.28 && bot.score > 90 && Math.random() < 0.25) {
+              if (bestVal > 0.28 && bot.score > 90 && Math.random() < 0.10) {
                 bot.boosting = true;
               }
             } else {
@@ -4136,13 +4143,13 @@
             if (s.isBot) updateBotAI(s, dt);
 
             const diff = normalizeAngle(s.targetAngle - s.angle);
-            const maxTurn = TURN_RATE * dt * (s.boosting ? 0.92 : 1);
+            const maxTurn = TURN_RATE * dt * (s.boosting ? 0.92 : 1) * (s.isBot ? 0.82 : 1);
             s.angle = Math.abs(diff) <= maxTurn ? s.targetAngle : normalizeAngle(s.angle + Math.sign(diff) * maxTurn);
 
             const canBoost = s.boosting && s.score > MIN_BOOST_SCORE;
             s.boosting = canBoost;
             const abilitySpeed = s.turboUntil > now ? 1.28 : 1;
-            const speed = (canBoost ? BOOST_SPEED : BASE_SPEED) * abilitySpeed;
+            const speed = (canBoost ? BOOST_SPEED : BASE_SPEED) * abilitySpeed * (s.isBot ? 0.88 : 1);
             s.x += Math.cos(s.angle) * speed * dt;
             s.y += Math.sin(s.angle) * speed * dt;
 
