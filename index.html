@@ -1401,6 +1401,96 @@
           --mobile-host-gap: max(8px, env(safe-area-inset-top, 0px), var(--safe-top, 0px));
         }
       }
+      /* Local showroom menu */
+      #lobbyForm.lobby-menu-ready {
+        width:min(1040px,96vw); max-width:1040px; min-height:0;
+        padding:24px; gap:12px; overflow:auto;
+        display:grid; grid-template-columns:minmax(0, .85fr) minmax(0,1.3fr);
+        align-content:center; align-items:center;
+        background:radial-gradient(ellipse at 70% 35%,rgba(16,185,129,.16),transparent 55%),#111b2b;
+      }
+      #lobbyForm.lobby-menu-ready .lobby-menu-actions {
+        position:static; grid-column:1 / -1; display:flex; justify-content:space-between;
+        border-bottom:1px solid #334155; padding-bottom:12px;
+      }
+      #lobbyForm.lobby-menu-ready .hero-title { grid-column:1; grid-row:2; margin:0; }
+      #lobbyForm.lobby-menu-ready .game-logo-image { width:min(230px,100%); }
+      #lobbyForm.lobby-menu-ready .preview-box {
+        display:flex !important; grid-column:2; grid-row:2 / span 3;
+        flex-direction:column; justify-content:center; gap:12px; margin:0;
+        border:1px solid #345447; border-radius:18px; padding:16px;
+        background:radial-gradient(ellipse at center,#164438,#0b1423 72%);
+      }
+      #lobbyForm.lobby-menu-ready #previewCanvas { width:100%; height:auto; }
+      #lobbyForm.lobby-menu-ready > .btn-primary { grid-column:1; grid-row:3; width:100%; }
+      #lobbyForm.lobby-menu-ready > .rank-below-start { grid-column:1; grid-row:4; margin:0; min-width:0; }
+      #lobbyForm.lobby-custom-screen:not(.lobby-arena-custom) .custom-preview-side {
+        background:radial-gradient(ellipse at center,#164438,#0b1423 72%); border-color:#345447;
+      }
+      #lobbyForm.lobby-custom-screen .skin-grid { display:flex; overflow-x:auto; padding-bottom:8px; }
+      #lobbyForm.lobby-custom-screen .skin-grid > * { flex:0 0 90px; }
+      @media(max-width:600px) {
+        #lobbyForm.lobby-menu-ready { grid-template-columns:1fr; padding:12px; gap:8px; }
+        #lobbyForm.lobby-menu-ready .lobby-menu-actions { grid-column:1; grid-row:1; }
+        #lobbyForm.lobby-menu-ready .hero-title { grid-column:1; grid-row:2; }
+        #lobbyForm.lobby-menu-ready .preview-box { grid-column:1; grid-row:3; padding:8px; }
+        #lobbyForm.lobby-menu-ready > .btn-primary { grid-column:1; grid-row:4; }
+        #lobbyForm.lobby-menu-ready > .rank-below-start { grid-column:1; grid-row:5; }
+      }
+      @media(max-height:500px) and (orientation:landscape) {
+        #lobbyForm.lobby-menu-ready { padding:12px; max-height:100%; }
+        #lobbyForm.lobby-menu-ready .game-logo-image { width:150px; }
+      }
+      #lobbyForm.lobby-custom-screen:not(.lobby-arena-custom) #tabStyle:not(.hidden) {
+        display:block;
+      }
+      #lobbyForm.lobby-custom-screen #tabStyle .opt-grid {
+        display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; padding:4px 0 8px;
+      }
+      #lobbyForm.lobby-custom-screen #tabStyle .choice-btn {
+        flex:0 0 auto; min-width:85px; border-radius:12px;
+      }
+      #lobbyForm.lobby-custom-screen #tabStyle .opt-row {
+        border:1px solid #334155; border-radius:14px; padding:10px; background:#0b1423;
+      }
+      @media (max-width: 700px), (pointer:coarse) and (max-height:600px) {
+        #lobbyForm.lobby-menu-ready, #lobbyForm.lobby-custom-screen {
+          max-height:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+          touch-action:pan-y;
+        }
+        #lobbyForm.lobby-custom-screen {
+          width:min(96vw,900px); padding:54px 10px 12px; gap:8px;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side {
+          min-height:0; padding:6px; gap:4px;
+        }
+        #lobbyForm.lobby-custom-screen .custom-preview-side canvas#previewCanvas {
+          width:100%; height:auto; max-height:145px;
+        }
+        #lobbyForm.lobby-custom-screen #tabStyle .opt-row { padding:8px; margin-bottom:8px; }
+        #lobbyForm.lobby-custom-screen #tabStyle .choice-btn {
+          min-height:44px; min-width:76px; padding:8px 10px;
+        }
+        #lobbyForm.lobby-custom-screen .skin-grid,
+        #lobbyForm.lobby-custom-screen #tabStyle .opt-grid {
+          scrollbar-width:thin; overscroll-behavior-x:contain; touch-action:pan-x pan-y;
+        }
+      }
+      @media (max-width:600px) and (orientation:portrait) {
+        #lobbyForm.lobby-menu-ready { padding:12px; width:96vw; }
+        #lobbyForm.lobby-menu-ready .hero-title p { font-size:12px; }
+        #lobbyForm.lobby-menu-ready > .btn-primary { min-height:48px; }
+        #lobbyForm.lobby-custom-screen { display:flex; flex-direction:column; align-items:stretch; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side { width:100%; }
+        #lobbyForm.lobby-custom-screen .tabs, #lobbyForm.lobby-custom-screen .tab-panel { width:100%; }
+        #lobbyForm.lobby-custom-screen .skin-grid { display:flex; }
+      }
+      @media (orientation:landscape) and (max-height:600px) {
+        #lobbyForm.lobby-menu-ready { padding:10px 16px; gap:6px; }
+        #lobbyForm.lobby-menu-ready .preview-box { padding:6px 10px; }
+        #lobbyForm.lobby-menu-ready #previewCanvas { max-height:105px; }
+        #lobbyForm.lobby-custom-screen .custom-preview-side { min-height:0; }
+      }
 </style>
   </head>
   <body>
@@ -1497,7 +1587,7 @@
         </div>
 
         <!-- TAB: STYLE (Eyes, Accessory, Boost Trail) -->
-        <div id="tabStyle" class="tab-panel hidden">
+        <div id="tabStyle" class="tab-panel hidden"><div class="opt-row"><span class="opt-label">فونت نام مار</span><div id="nameFontGrid" class="opt-grid"></div></div>
           <div class="opt-row">
             <span class="opt-label">مدل چشم‌ها</span>
             <div id="eyeGrid" class="opt-grid"></div>
@@ -1741,7 +1831,7 @@
           { id: 'horns', label: 'باله زمردی' },
           { id: 'glasses', label: 'عینک بلوری' },
           { id: 'hat', label: 'نشان آبی' },
-          { id: 'bow', label: 'نگین صورتی' },
+          { id: 'bow', label: 'پاپیون صورتی' },
         ];
         const TRAIL_STYLES = [
           { id: 'sparks', label: 'جرقه' },
@@ -2811,7 +2901,26 @@
             c.beginPath();
             c.moveTo(0.39, -0.25); c.quadraticCurveTo(0.5, 0, 0.39, 0.25);
             c.strokeStyle = metal; c.lineWidth = 0.045; c.stroke();
-          } else if (accessory === 'hat' || accessory === 'bow') {
+          } else if (accessory === 'bow') {
+            c.save();
+            c.translate(-0.49, -0.69);
+            c.rotate(-0.22);
+            c.scale(0.82, 0.82);
+            for (const side of [-1, 1]) {
+              c.save(); c.scale(1, side);
+              c.beginPath(); c.moveTo(-0.06, 0);
+              c.bezierCurveTo(-0.35,-0.12,-0.47,-0.47,-0.24,-0.51);
+              c.quadraticCurveTo(0,-0.54,0.12,-0.10);
+              c.closePath();
+              const pink = c.createLinearGradient(-0.3,-0.5,0.1,0);
+              pink.addColorStop(0,'#fda4cf'); pink.addColorStop(0.5,'#ec4899'); pink.addColorStop(1,'#be185d');
+              c.fillStyle=pink; c.strokeStyle='#9d174d'; c.lineWidth=0.035; c.fill(); c.stroke();
+              c.restore();
+            }
+            c.beginPath(); c.ellipse(0,0,0.13,0.14,0,0,Math.PI*2);
+            c.fillStyle='#f9a8d4'; c.fill(); c.strokeStyle='#be185d'; c.lineWidth=0.035; c.stroke();
+            c.restore();
+          } else if (accessory === 'hat') {
             const x = accessory === 'hat' ? -0.57 : -0.22;
             const size = accessory === 'hat' ? 0.29 : 0.22;
             c.beginPath();
@@ -3088,6 +3197,14 @@
           const neck = pts[1];
           const angle = Math.atan2(head.y - neck.y, head.x - neck.x);
           drawSculptedSnakeHead(pCtx, head.x, head.y, angle, headR, skin, config.eyeStyle, config.accessory, time, false, 0);
+          pCtx.save();
+          pCtx.font = getPlayerNameFont();
+          pCtx.textAlign = 'center'; pCtx.textBaseline = 'bottom';
+          pCtx.lineWidth = 3; pCtx.strokeStyle = '#0b1423'; pCtx.fillStyle = '#fde047';
+          const previewName = document.getElementById('playerNameInput').value.trim() || 'مارپیچ';
+          pCtx.strokeText(previewName, head.x, head.y - headR - 3);
+          pCtx.fillText(previewName, head.x, head.y - headR - 3);
+          pCtx.restore();
         }
 
         function drawStar(c, cx, cy, spikes, outerR, innerR) {
@@ -3149,6 +3266,31 @@
           lobbyForm.classList.add('lobby-menu-ready');
         });
 
+        const nameFonts = [
+          {label:'ساده', css:'700 13px "Vazirmatn", sans-serif'},
+          {label:'درشت', css:'900 15px "Vazirmatn", sans-serif'},
+          {label:'کلاسیک', css:'bold 14px Georgia, serif'},
+          {label:'تک‌فاصله', css:'bold 13px monospace'}
+        ];
+        let nameFontIndex = 0;
+        try { nameFontIndex = Math.max(0, Math.min(3, Number(localStorage.getItem('marpichNameFont')) || 0)); } catch {}
+        function getPlayerNameFont() { return nameFonts[nameFontIndex].css; }
+        const nameFontGrid = document.getElementById('nameFontGrid');
+        function renderNameFonts() {
+          nameFontGrid.replaceChildren();
+          nameFonts.forEach((font, index) => {
+            const button = document.createElement('button');
+            button.type = 'button'; button.className = 'choice-btn' + (index === nameFontIndex ? ' active' : '');
+            button.textContent = font.label; button.style.font = font.css;
+            button.onclick = () => {
+              nameFontIndex = index;
+              try { localStorage.setItem('marpichNameFont', String(index)); } catch {}
+              renderNameFonts();
+            };
+            nameFontGrid.append(button);
+          });
+        }
+        renderNameFonts();
         // Tabs wiring
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4717,9 +4859,10 @@
 
             // Label
             const isYou = s === playerSnake;
-            ctx.font = isYou
-              ? '700 13px "Vazirmatn", "Outfit", sans-serif'
+            ctx.font = isYou ? getPlayerNameFont()
               : '600 12px "Vazirmatn", "Outfit", sans-serif';
+            /*
+              */
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
             ctx.lineWidth = 3.5;
