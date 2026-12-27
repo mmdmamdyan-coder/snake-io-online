@@ -1582,6 +1582,18 @@
         #lobbyForm.lobby-custom-screen #tabStyle .choice-btn { min-height:34px; padding:4px 8px; }
         #lobbyForm.lobby-custom-screen .custom-colors-row { margin-top:4px; padding:4px; }
       }
+      .steering-choice { display:none; }
+      #lobbyForm.lobby-menu-ready .steering-choice {
+        display:flex; grid-column:1; grid-row:5; align-items:center; justify-content:center;
+        gap:8px; color:#cbd5e1; font-size:12px;
+      }
+      .steering-choice select { background:#0b1423; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:6px; font:inherit; }
+      #steeringArrow { display:none; position:fixed; left:50%; top:50%; pointer-events:none; z-index:12; color:#6ee7b7; font-size:25px; text-shadow:0 0 6px #064e3b; }
+      .drag-steering #steeringArrow.shown { display:block; }
+      .drag-steering #joyBase { display:none; }
+      @media (max-width:600px) and (orientation:portrait) {
+        #lobbyForm.lobby-menu-ready .steering-choice { grid-row:6; }
+      }
 </style>
   </head>
   <body>
@@ -1625,6 +1637,9 @@
           
         </div>
         <div id="previewHome"></div>
+        <label class="steering-choice">کنترل حرکت
+          <select id="steeringMode"><option value="joystick">جوی‌استیک</option><option value="drag">کشیدن انگشت</option></select>
+        </label>
         <div class="hero-title">
           <h1 class="game-logo"><img class="game-logo-image" src="marpich-logo-transparent.png" alt="مارپیچ" /></h1>        <p>مار خودت را بساز، بزرگ شو و مسیر رقبا را قطع کن</p>
           <div id="lobbyBest" class="best-line tabular hidden"></div>
@@ -1678,7 +1693,7 @@
         </div>
 
         <!-- TAB: STYLE (Eyes, Accessory, Boost Trail) -->
-        <div id="tabStyle" class="tab-panel hidden"><div class="opt-row"><span class="opt-label">فونت نام مار</span><div id="nameFontGrid" class="opt-grid"></div></div>
+        <div id="tabStyle" class="tab-panel hidden">
           <div class="opt-row">
             <span class="opt-label">مدل چشم‌ها</span>
             <div id="eyeGrid" class="opt-grid"></div>
@@ -1773,6 +1788,7 @@
     </div>
 
     <!-- TOUCH CONTROLS -->
+    <div id="steeringArrow" aria-hidden="true">➤</div>
     <div id="touchControls">
       <button id="touchBoostBtn" type="button" class="boost-btn" aria-label="افزایش سرعت">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
@@ -3357,31 +3373,7 @@
           lobbyForm.classList.add('lobby-menu-ready');
         });
 
-        const nameFonts = [
-          {label:'ساده', css:'700 13px "Vazirmatn", sans-serif'},
-          {label:'درشت', css:'900 15px "Vazirmatn", sans-serif'},
-          {label:'کلاسیک', css:'bold 14px Georgia, serif'},
-          {label:'تک‌فاصله', css:'bold 13px monospace'}
-        ];
-        let nameFontIndex = 0;
-        try { nameFontIndex = Math.max(0, Math.min(3, Number(localStorage.getItem('marpichNameFont')) || 0)); } catch {}
-        function getPlayerNameFont() { return nameFonts[nameFontIndex].css; }
-        const nameFontGrid = document.getElementById('nameFontGrid');
-        function renderNameFonts() {
-          nameFontGrid.replaceChildren();
-          nameFonts.forEach((font, index) => {
-            const button = document.createElement('button');
-            button.type = 'button'; button.className = 'choice-btn' + (index === nameFontIndex ? ' active' : '');
-            button.textContent = font.label; button.style.font = font.css;
-            button.onclick = () => {
-              nameFontIndex = index;
-              try { localStorage.setItem('marpichNameFont', String(index)); } catch {}
-              renderNameFonts();
-            };
-            nameFontGrid.append(button);
-          });
-        }
-        renderNameFonts();
+        function getPlayerNameFont() { return '700 13px "Vazirmatn", "Outfit", sans-serif'; }
         // Tabs wiring
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4169,6 +4161,7 @@
         }
         // === SIMULATION UPDATE ===
         function updateSimulation(dt) {
+          updateSteeringArrow();
           const now = Date.now();
 
           if (playerSnake && viewState === 'PLAYING') {
@@ -5220,6 +5213,47 @@
           }
         });
 
+        const steeringModeSelect = document.getElementById('steeringMode');
+        const steeringArrow = document.getElementById('steeringArrow');
+        let steeringMode = 'joystick';
+        try { steeringMode = localStorage.getItem('marpichSteering') === 'drag' ? 'drag' : 'joystick'; } catch {}
+        function applySteeringMode() {
+          steeringModeSelect.value = steeringMode;
+          document.documentElement.classList.toggle('drag-steering', steeringMode === 'drag');
+          if (steeringMode === 'drag') { joyPointerId = null; pointerActive = false; }
+        }
+        steeringModeSelect.addEventListener('change', () => {
+          steeringMode = steeringModeSelect.value === 'drag' ? 'drag' : 'joystick';
+          try { localStorage.setItem('marpichSteering', steeringMode); } catch {}
+          applySteeringMode();
+        });
+        applySteeringMode();
+        let dragPointer = null, dragX = 0, dragY = 0;
+        canvas.addEventListener('pointerdown', e => {
+          if (e.pointerType !== 'touch' || steeringMode !== 'drag' || viewState !== 'PLAYING') return;
+          e.preventDefault(); dragPointer = e.pointerId; dragX = e.clientX; dragY = e.clientY;
+          canvas.setPointerCapture(e.pointerId); sound.unlock();
+        });
+        canvas.addEventListener('pointermove', e => {
+          if (e.pointerId !== dragPointer) return;
+          const dx = e.clientX - dragX, dy = e.clientY - dragY;
+          if (dx * dx + dy * dy >= 64) {
+            touchAngle = Math.atan2(dy, dx); pointerActive = false;
+            dragX = e.clientX; dragY = e.clientY;
+          }
+        });
+        for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+          canvas.addEventListener(event, e => { if (e.pointerId === dragPointer) dragPointer = null; });
+        }
+        function updateSteeringArrow() {
+          const show = steeringMode === 'drag' && viewState === 'PLAYING' && !!playerSnake;
+          steeringArrow.classList.toggle('shown', show);
+          if (show) {
+            const angle = playerSnake.targetAngle ?? playerSnake.angle;
+            const distance = Math.min(110, 50 + (playerSnake.radius || 0));
+            steeringArrow.style.transform = `translate(-50%, -50%) translate(${Math.cos(angle)*distance}px, ${Math.sin(angle)*distance}px) rotate(${angle}rad)`;
+          }
+        }
         // Mobile joystick
         function updateJoystick(clientX, clientY) {
           const rect = joyBase.getBoundingClientRect();
