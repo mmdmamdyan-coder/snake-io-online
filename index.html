@@ -5090,17 +5090,19 @@ document.getElementById('settingsClose').addEventListener('click', () => documen
             if (landscapeLocked && screen.orientation?.unlock) {
               screen.orientation.unlock(); landscapeLocked = false;
             } else {
-              if (!screen.orientation?.lock) throw new Error('Unsupported');
-              if (!fullscreenElement()) await enterGameFullscreen();
-              await screen.orientation.lock('landscape');
+              if (!screen.orientation?.lock) return;
+              try { await screen.orientation.lock('landscape'); }
+              catch {
+                if (!fullscreenElement()) await enterGameFullscreen();
+                for (let i = 0; i < 20 && !fullscreenElement(); i++) {
+                  await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                await screen.orientation.lock('landscape');
+              }
               landscapeLocked = true;
             }
-            buttons.forEach(b => b.setAttribute('aria-pressed', String(landscapeLocked)));
-          } catch {
-            const hint = document.getElementById('orientationHint');
-            hint.hidden = false;
-            clearTimeout(hint._timer); hint._timer = setTimeout(() => { hint.hidden = true; }, 3500);
-          }
+          } catch { landscapeLocked = false; }
+          buttons.forEach(b => b.setAttribute('aria-pressed', String(landscapeLocked)));
         }
         document.querySelectorAll('.orientation-btn').forEach(b => b.addEventListener('click', toggleLandscape));
         document.addEventListener('fullscreenchange', () => {
@@ -5290,5 +5292,5 @@ document.getElementById('settingsClose').addEventListener('click', () => documen
         requestAnimationFrame(loop);
       })();
     </script>
-  <div id="orientationHint" hidden role="status" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;background:#111b2b;color:white;padding:10px 16px;border-radius:12px;direction:rtl">برای حالت افقی، گوشی را بچرخانید و چرخش خودکار را فعال کنید.</div></body>
+  </body>
 </html>
